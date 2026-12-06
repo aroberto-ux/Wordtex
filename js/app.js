@@ -4,6 +4,7 @@
 import { iniciarStore, sanearProblema, sanearNombreTema, leerRespaldo } from './store.js?v=2026.11.22-mejoras';
 import { crearDiagramaTikZ, tipografiarMatematicas } from './render.js?v=2026.11.22-mejoras';
 import { avisar, confirmar, normalizar, esFavorito, alternarFavorito } from './ui.js?v=2026.11.22-mejoras';
+import { construirPrompt, analizarRespuestaIA } from './prompt-ia.js?v=2026.12-ia';
 
 const TEMA_KEY = 'banco-tema';
 const NUEVO = '__nuevo__';
@@ -55,6 +56,7 @@ const dom = {
   fileInput: el('file-input'),
   btnExportar: el('btn-exportar'),
   btnNuevoProb: el('btn-nuevo-prob'),
+  btnGenerarIA: el('btn-generar-ia'),
   btnEstudiarTema: el('btn-estudiar-tema'),
   btnVolver: el('btn-volver'),
   mensaje: el('mensaje'),
@@ -68,6 +70,7 @@ const dom = {
   estudioFav: el('estudio-fav'),
   estudioBarajar: el('btn-estudio-barajar'),
   estudioProgreso: el('estudio-progreso'),
+  estudioBarra: el('estudio-barra-relleno'),
   estudioTarjeta: el('estudio-tarjeta'),
   // asignatura (diálogo)
   btnNueva: el('btn-nueva-asig'),
@@ -110,6 +113,19 @@ const dom = {
   papSub: el('pap-sub'),
   papLista: el('pap-lista'),
   papCerrar: el('pap-cerrar'),
+  // generar con IA (diálogo)
+  dlgIA: el('dlg-ia'),
+  iaPrompt: el('ia-prompt'),
+  iaCopiar: el('ia-copiar'),
+  iaCopiado: el('ia-copiado'),
+  iaRespuesta: el('ia-respuesta'),
+  iaDiagnostico: el('ia-diagnostico'),
+  iaAnadir: el('ia-anadir'),
+  iaCancelar: el('ia-cancelar'),
+  // figura ampliada (diálogo)
+  dlgFigura: el('dlg-figura'),
+  figuraGrande: el('figura-grande'),
+  figuraCerrar: el('figura-cerrar'),
   // varios
   estadoNube: el('estado-nube'),
   themeToggle: el('theme-toggle'),
@@ -964,6 +980,76 @@ function mostrarMensaje(texto, tipo) {
   else dom.mensaje.setAttribute('role', 'status');
 }
 
+/* ---------- Generar con IA (copiar prompt + pegar JSON) ---------- */
+
+function abrirDialogoIA() {
+  if (!exigirEdicion()) return;
+  if (!aidActual || !temaActual) return;
+  const asig = asigActual();
+  dom.iaPrompt.value = construirPrompt({ asignatura: asig ? asig.nombre : '', tema: temaActual });
+  dom.iaRespuesta.value = '';
+  dom.iaCopiado.textContent = '';
+  mostrarDiagnosticoIA('');
+  dom.dlgIA.showModal();
+}
+
+function mostrarDiagnosticoIA(texto, tipo) {
+  dom.iaDiagnostico.textContent = texto;
+  dom.iaDiagnostico.className = 'ia-diagnostico ' + (tipo || '');
+}
+
+async function copiarPromptIA() {
+  const texto = dom.iaPrompt.value;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texto);
+    } else {
+      // Respaldo para navegadores sin Clipboard API o sin contexto seguro:
+      // abre el desplegable del prompt y selecciona su texto para copiarlo.
+      const det = dom.iaPrompt.closest('details');
+      if (det) det.open = true;
+      dom.iaPrompt.focus();
+      dom.iaPrompt.select();
+      document.execCommand('copy');
+      dom.iaPrompt.setSelectionRange(0, 0);
+    }
+    dom.iaCopiado.textContent = '✓ Prompt copiado';
+  } catch {
+    dom.iaCopiado.textContent = 'No se pudo copiar; usa «Ver el prompt» y cópialo a mano.';
+  }
+}
+
+async function anadirDesdeIA() {
+  if (!exigirEdicion()) return;
+  if (!aidActual || !temaActual) return;
+  const { ok, problemas: crudos, errores, avisos } = analizarRespuestaIA(dom.iaRespuesta.value);
+
+  if (!ok) {
+    mostrarDiagnosticoIA(errores.join('\n') || 'No se encontraron problemas válidos.', 'error');
+    return;
+  }
+
+  // Todos los problemas van al tema abierto (igual que al subir un .json).
+  const aSanear = crudos.map((p) => ({ ...sanearProblema(p), tema: temaActual }));
+  dom.iaAnadir.disabled = true;
+  mostrarDiagnosticoIA(`Añadiendo ${aSanear.length} problema(s)…`, '');
+  try {
+    await store.agregarProblemas(aidActual, aSanear);
+    dom.dlgIA.close();
+    const extras = [];
+    if (errores.length) extras.push(`${errores.length} descartado(s)`);
+    if (avisos.length) extras.push(`${avisos.length} aviso(s)`);
+    const resumen = extras.length ? ` (${extras.join(', ')})` : '';
+    avisar(`Se añadieron ${aSanear.length} problema(s) a «${temaActual}»${resumen}.`, { tipo: 'ok' });
+    [...errores, ...avisos].forEach((a) => console.warn('IA:', a));
+  } catch (e) {
+    console.error(e);
+    mostrarDiagnosticoIA('Error al guardar: ' + (e && e.message ? e.message : e), 'error');
+  } finally {
+    dom.iaAnadir.disabled = false;
+  }
+}
+
 function exportar() {
   const asig = asigActual();
   const delTema = problemasDelTema();
@@ -1056,11 +1142,19 @@ function salirEstudio() {
   else { temaActual = null; soloVista('temas'); renderTemas(); }
 }
 
+function actualizarBarraEstudio() {
+  if (!dom.estudioBarra) return;
+  const hechas = est.total - est.cola.length;
+  const pct = est.total > 0 ? Math.round((hechas / est.total) * 100) : 0;
+  dom.estudioBarra.style.width = pct + '%';
+}
+
 function renderEstudio() {
   const cont = dom.estudioTarjeta;
   cont.replaceChildren();
   if (est.total === 0) {
     dom.estudioProgreso.textContent = '';
+    actualizarBarraEstudio();
     const v = document.createElement('p');
     v.className = 'vacio';
     v.textContent = 'No hay problemas para estudiar con estos filtros.';
@@ -1068,6 +1162,7 @@ function renderEstudio() {
     return;
   }
   if (est.cola.length === 0) {
+    actualizarBarraEstudio();
     dom.estudioProgreso.textContent = `Completado: ${est.total} de ${est.total}.`;
     const fin = document.createElement('div');
     fin.className = 'estudio-fin';
@@ -1088,6 +1183,11 @@ function renderEstudio() {
 
   const p = est.cola[0];
   cont.dataset.nivel = p.dificultad || '';
+  actualizarBarraEstudio();
+  // Pequeña animación de entrada (se desactiva con prefers-reduced-motion por CSS).
+  cont.classList.remove('entra');
+  void cont.offsetWidth; // reinicia la animación
+  cont.classList.add('entra');
   dom.estudioProgreso.textContent =
     `Quedan ${est.cola.length} de ${est.total} · ${est.sabidas} sabida${est.sabidas === 1 ? '' : 's'}`;
 
@@ -1254,6 +1354,14 @@ function enlazarEventos() {
   dom.btnEstudiarTema.addEventListener('click', () => abrirEstudio('tema'));
   dom.btnExportar.addEventListener('click', exportar);
 
+  // Generar con IA
+  dom.btnGenerarIA.addEventListener('click', abrirDialogoIA);
+  dom.iaCopiar.addEventListener('click', copiarPromptIA);
+  dom.iaAnadir.addEventListener('click', anadirDesdeIA);
+  dom.iaCancelar.addEventListener('click', () => dom.dlgIA.close());
+  dom.iaRespuesta.addEventListener('input', () => mostrarDiagnosticoIA(''));
+  cerrarAlClicFuera(dom.dlgIA);
+
   // Formulario de problema
   dom.dpGuardar.addEventListener('click', guardarFormProblema);
   dom.dpCancelar.addEventListener('click', cerrarFormProblema);
@@ -1276,6 +1384,15 @@ function enlazarEventos() {
     dom.dmNuevoFila.hidden = dom.dmTema.value !== NUEVO;
     if (!dom.dmNuevoFila.hidden) dom.dmNuevo.focus();
   });
+
+  // Figura ampliada: los diagramas emiten «ampliar-figura» al pulsar su botón.
+  document.addEventListener('ampliar-figura', (e) => {
+    dom.figuraGrande.innerHTML = e.detail && e.detail.html ? e.detail.html : '';
+    dom.dlgFigura.showModal();
+    tipografiarMatematicas(dom.figuraGrande);
+  });
+  dom.figuraCerrar.addEventListener('click', () => dom.dlgFigura.close());
+  cerrarAlClicFuera(dom.dlgFigura);
 
   // Estudio
   dom.btnVolverEstudio.addEventListener('click', salirEstudio);
