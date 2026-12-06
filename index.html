@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-tema="claro">
+<html lang="es" data-tema="oscuro">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
 
   <meta name="description" content="Banco de problemas organizado por asignatura y tema, con fórmulas LaTeX, diagramas TikZ y un modo estudio tipo tarjetas. Guarda en la nube y funciona sin conexión." />
   <meta name="author" content="aroberto-ux" />
-  <meta name="theme-color" id="theme-color" content="#f5f7f9" />
+  <meta name="theme-color" id="theme-color" content="#000000" />
   <meta name="color-scheme" content="light dark" />
 
   <!-- Compartir (Open Graph / Twitter). Las redes sociales exigen imagen PNG
@@ -34,18 +34,17 @@
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
 
-  <!-- Tipografías del sistema visual: Inter (cuerpo) + Clash Display (títulos).
-       Las pilas de fuentes del CSS mantienen la app legible sin conexión. -->
+  <!-- Tipografías del portafolio: Inter (texto y títulos) + IBM Plex Mono
+       (etiquetas entre corchetes). Las pilas del CSS mantienen la app legible
+       sin conexión. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://api.fontshare.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <!-- styles.css conserva la estructura funcional; modern-theme.css aplica
-       la nueva capa visual sin cambiar IDs, estados ni accesibilidad. -->
+  <!-- styles.css conserva la estructura funcional; portfolio-theme.css aplica
+       el lenguaje visual del portafolio sin cambiar IDs, estados ni accesibilidad. -->
   <link rel="stylesheet" href="assets/styles.css" />
-  <link rel="stylesheet" href="assets/modern-theme.css?v=2026.12-modern" />
+  <link rel="stylesheet" href="assets/portfolio-theme.css?v=2026.12-portfolio" />
 
   <!-- MathJax renderiza las fórmulas del enunciado, la respuesta y los
        textos matemáticos dentro de los diagramas SVG locales. -->
@@ -59,9 +58,16 @@
           onerror="window.__mathFallo=true;document.documentElement.setAttribute('data-math','fallo');console.error('No se pudo cargar MathJax desde el CDN')"></script>
 </head>
 <body data-editor="no">
-  <header class="site-header">
-    <div class="wrap header-top">
-      <span class="marca">Banco de problemas</span>
+  <header class="site-header" id="site-header">
+    <div class="header-top">
+      <div class="nav-izq">
+        <a href="#" class="marca" data-ir="inicio">banco de problemas</a>
+        <nav class="nav-links" aria-label="Secciones">
+          <a href="#" data-ir="asignaturas">Asignaturas</a>
+          <a href="#" data-ir="estadisticas">Estadísticas</a>
+          <a href="#" data-ir="como-funciona">Cómo funciona</a>
+        </nav>
+      </div>
       <div class="header-acciones">
         <span id="estado-nube" class="estado-nube" data-modo="conectando" title="Estado de almacenamiento"></span>
         <span id="sesion-chip" class="chip-sesion" hidden></span>
@@ -71,19 +77,60 @@
           <svg class="ico-luna" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <svg class="ico-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
+        <button type="button" id="btn-menu" class="btn-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-overlay">
+          <span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
+
+  <!-- Menú a pantalla completa (como el del portafolio). Cada enlace dispara
+       el botón real de la app, así que no duplica lógica. -->
+  <div id="menu-overlay" class="menu-overlay" aria-hidden="true">
+    <div class="menu-fondo" data-cerrar-menu></div>
+    <div class="menu-contenido">
+      <nav class="menu-links" aria-label="Menú">
+        <a href="#" data-ir="inicio">Inicio</a>
+        <a href="#" data-ir="asignaturas">Asignaturas</a>
+        <a href="#" data-ir="estadisticas">Estadísticas</a>
+        <a href="#" data-ir="exportar">Exportar todo</a>
+        <a href="#" data-ir="importar" class="solo-editor">Importar respaldo</a>
+        <a href="#" data-ir="papelera" class="solo-editor">Papelera</a>
+      </nav>
+      <div class="menu-sociales">
+        <a href="#" data-ir="tema">[ Cambiar tema ]</a>
+        <a href="#" data-ir="como-funciona">[ Cómo funciona ]</a>
+        <a href="https://www.mathjax.org/" target="_blank" rel="noopener">[ MathJax ]</a>
+        <a href="https://github.com/aroberto-ux/Wordtex" target="_blank" rel="noopener">[ GitHub ]</a>
+      </div>
+    </div>
+  </div>
 
   <p id="banner-acceso" class="banner-acceso" role="status" hidden></p>
 
   <main class="wrap" id="contenido">
     <!-- Vista: asignaturas -->
     <section id="vista-asignaturas">
-      <div class="encabezado">
+      <div class="hero" id="hero">
+        <svg class="hero-lineas" viewBox="0 0 1440 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <line x1="720.854" y1="-536" x2="720.854" y2="1127.17" />
+          <line x1="-0.845764" y1="710.497" x2="1439.5" y2="-121.088" />
+          <line x1="1439.49" y1="712.252" x2="721.495" y2="291.863" />
+        </svg>
+        <div class="hero-contenido">
+          <p class="hero-nombre"><span class="hero-linea"><span>Banco de</span></span><span class="hero-linea"><span>problemas</span></span></p>
+          <p class="hero-rol"><span>[ Estudio por temas ]</span></p>
+        </div>
+        <div class="hero-carrusel" id="hero-carrusel" aria-label="Asignaturas destacadas">
+          <div class="hero-pista" id="hero-pista"></div>
+        </div>
+      </div>
+
+      <div class="encabezado" id="seccion-asignaturas">
         <div>
-          <h1 id="h1-asig" tabindex="-1">Asignaturas</h1>
-          <p class="sub">Crea un espacio por asignatura y sube tus problemas con sus respuestas.</p>
+          <span class="etq-seccion" data-reveal>[ Asignaturas ]</span>
+          <h1 id="h1-asig" tabindex="-1" data-reveal>Asignaturas</h1>
+          <p class="sub" data-reveal>Crea un espacio por asignatura y sube tus problemas con sus respuestas.</p>
         </div>
         <button type="button" id="btn-nueva-asig" class="btn solo-editor">Nueva asignatura</button>
       </div>
@@ -102,6 +149,20 @@
         <p id="resultados-banco-info" class="contador" aria-live="polite"></p>
         <div id="resultados-banco-lista" class="lista"></div>
       </div>
+
+      <section class="timeline" id="como-funciona" aria-labelledby="timeline-titulo">
+        <div class="timeline-lineas" aria-hidden="true"></div>
+        <div class="timeline-cabecera">
+          <span class="etq-seccion" data-reveal>[ Cómo funciona ]</span>
+          <h2 id="timeline-titulo" data-reveal>De la asignatura al repaso: organiza, resuelve y estudia con fórmulas y diagramas en un mismo lugar.</h2>
+        </div>
+        <ol class="timeline-grid">
+          <li class="timeline-col"><div class="timeline-paso"><span class="timeline-num">[ 01 ]</span><div class="timeline-panel"><h3>Crea la<br>asignatura</h3><p>[ un espacio por materia ]</p></div></div></li>
+          <li class="timeline-col"><div class="timeline-paso"><span class="timeline-num">[ 02 ]</span><div class="timeline-panel"><h3>Divide en<br>temas</h3><p>[ torsión, flexión, vigas… ]</p></div></div></li>
+          <li class="timeline-col"><div class="timeline-paso"><span class="timeline-num">[ 03 ]</span><div class="timeline-panel"><h3>Sube los<br>problemas</h3><p>[ LaTeX, TikZ o JSON generado con IA ]</p></div></div></li>
+          <li class="timeline-col"><div class="timeline-paso"><span class="timeline-num">[ 04 ]</span><div class="timeline-panel"><h3>Modo<br>estudio</h3><p>[ lo sabía · repasar de nuevo ]</p></div></div></li>
+        </ol>
+      </section>
     </section>
 
     <!-- Vista: temas de una asignatura -->
@@ -110,6 +171,7 @@
 
       <div class="encabezado">
         <div>
+          <span class="etq-seccion">[ Asignatura ]</span>
           <h1 id="tema-asig-nombre" tabindex="-1"></h1>
           <p id="tema-asig-desc" class="sub"></p>
         </div>
@@ -199,8 +261,51 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <p>Los datos se guardan en Firebase y solo editan las cuentas autorizadas. Las fórmulas las dibuja <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax</a> y los diagramas TikZ, tu propio navegador.</p>
+    <div class="pie-tarjeta-wrap">
+      <div class="pie-tarjeta" data-reveal>
+        <div class="pie-tarjeta-fondo" aria-hidden="true"></div>
+        <div class="pie-tarjeta-contenido">
+          <nav class="pildora-vidrio" aria-label="Accesos rápidos">
+            <a href="#" data-ir="asignaturas">Asignaturas</a>
+            <a href="#" data-ir="estadisticas">Estadísticas</a>
+            <a href="#" data-ir="exportar">Exportar</a>
+            <a href="#" data-ir="tema" class="pildora-icono" aria-label="Cambiar tema" title="Cambiar tema">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg>
+            </a>
+          </nav>
+          <div class="seleccion">
+            <span class="seleccion-asa seleccion-asa-izq" aria-hidden="true"></span>
+            <span class="seleccion-asa seleccion-asa-der" aria-hidden="true"></span>
+            <p class="seleccion-texto">Banco de problemas</p>
+          </div>
+          <p class="seleccion-sub">Estudia por temas</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pie-columnas">
+      <div class="pie-col">
+        <p class="pie-logo">banco de problemas</p>
+        <p class="pie-desc">Problemas organizados por asignatura y tema, con fórmulas LaTeX, diagramas TikZ y un modo estudio tipo tarjetas.</p>
+      </div>
+      <div class="pie-col">
+        <p class="pie-titulo">Recursos</p>
+        <ul class="pie-lista">
+          <li><a href="#" data-ir="como-funciona">[ Cómo funciona ]</a></li>
+          <li><a href="#" data-ir="exportar">[ Exportar respaldo ]</a></li>
+          <li><a href="https://www.mathjax.org/" target="_blank" rel="noopener">[ MathJax ]</a></li>
+          <li><a href="https://github.com/aroberto-ux/Wordtex" target="_blank" rel="noopener">[ Código en GitHub ]</a></li>
+        </ul>
+      </div>
+      <div class="pie-col">
+        <p class="pie-titulo">Datos</p>
+        <p class="pie-desc">Los datos se guardan en Firebase y solo editan las cuentas autorizadas. Las fórmulas las dibuja <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax</a> y los diagramas TikZ, tu propio navegador.</p>
+      </div>
+    </div>
+
+    <div class="pie-barra">
+      <p>Hecho para estudiar, tema por tema.</p>
+      <p>© <span id="pie-anio">2026</span> banco de problemas</p>
     </div>
   </footer>
 
@@ -468,7 +573,8 @@
     El texto se muestra tal cual escrito en LaTeX.
   </p>
 
-  <script type="module" src="js/app.js?v=2026.12-modern"></script>
+  <script defer src="js/animaciones.js?v=2026.12-portfolio"></script>
+  <script type="module" src="js/app.js?v=2026.12-portfolio"></script>
 
   <!-- Muestra el aviso si MathJax falló (marcado por el onerror del CDN) -->
   <script>

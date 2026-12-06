@@ -48,7 +48,7 @@ Diálogos modales con foco gestionado, avisos y contadores en regiones `aria-liv
 
 ### Diseño visual
 
-La interfaz usa una capa visual clara y amable: fondo gris azulado suave, tarjetas blancas, verde azulado como color principal, radios grandes, botones tipo píldora y sombras discretas. **Inter** se usa para el cuerpo y **Clash Display** para títulos; ambas tienen fallbacks del sistema para mantener la página legible sin conexión. [`assets/styles.css`](assets/styles.css) conserva la estructura y los estados funcionales, mientras [`assets/modern-theme.css`](assets/modern-theme.css) aplica el tema visual. Incluye un modo oscuro equivalente y conserva una salida blanca y sobria para impresión/PDF.
+La interfaz sigue el lenguaje visual del portafolio: fondo negro, superficies `#0f0f0f`, esquinas rectas, **Inter** para el texto e **IBM Plex Mono** para las etiquetas `[ entre corchetes ]`, un único acento carmesí y líneas finas de retícula. El inicio abre con un *hero* a pantalla completa (el título sube línea a línea) y un **carrusel infinito** con tus asignaturas; al final, una **línea de tiempo en escalera** explica el flujo Asignatura → Tema → Problemas → Estudio. La barra superior es fija y se difumina al hacer scroll, y el botón de dos líneas abre un **menú a pantalla completa** con enlaces escalonados. Las tarjetas entran escalonadas, «Mostrar respuesta» toma el estilo del botón `[ View ]` del portafolio y el pie repite la tarjeta de contacto con la barra de cristal y la selección azul tipo Apple. El tema por defecto es oscuro; el botón de tema ofrece una variante clara equivalente. Todo el movimiento se desactiva con *prefers-reduced-motion*. [`assets/styles.css`](assets/styles.css) conserva la estructura y los estados funcionales, [`assets/portfolio-theme.css`](assets/portfolio-theme.css) aplica el tema y [`js/animaciones.js`](js/animaciones.js) añade el movimiento sin tocar la lógica de la app (los enlaces del menú y del pie disparan los botones reales). La salida de impresión/PDF sigue siendo blanca y sobria.
 
 ### Instalable y uso sin conexión (PWA)
 
@@ -105,12 +105,13 @@ Para generar los JSON con una IA, usa el prompt de [`PROMPT_IA.md`](PROMPT_IA.md
 ├── sw.js                  # Service worker (caché del app shell, uso offline)
 ├── assets/
 │   ├── styles.css         # Estructura, estados y estilos base
-│   ├── modern-theme.css   # Tema visual claro/oscuro (tarjetas, radios, paleta)
+│   ├── portfolio-theme.css # Tema visual del portafolio (oscuro por defecto y claro)
 │   ├── favicon.svg        # Favicon
 │   ├── og-image.png       # Imagen para compartir (1200×630)
 │   └── icon-*.png         # Iconos de la PWA (192, 512 y maskable)
 ├── js/
 │   ├── app.js             # Vistas, formulario, estudio, papelera, búsqueda
+│   ├── animaciones.js     # Navbar, menú, hero, carrusel y animaciones de entrada
 │   ├── store.js           # Capa de datos (Firestore + Auth, o localStorage)
 │   ├── ui.js              # Avisos, confirmaciones, favoritos y búsqueda sin tildes
 │   ├── prompt-ia.js       # Prompt para la IA y validación del JSON pegado
