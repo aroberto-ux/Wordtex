@@ -1,8 +1,16 @@
 # Prompt para generar los JSON de problemas
 
+> **La forma más cómoda es desde la propia página.** Entra en un tema y pulsa
+> **«Generar con IA»**: copias el prompt (ya relleno con la asignatura y el tema),
+> lo pegas en tu IA, y luego pegas el JSON de vuelta en el mismo diálogo. Valida la
+> respuesta y añade los problemas al tema sin descargar ni subir archivos.
+>
+> Este documento es la **copia de referencia** del prompt (idéntico al que genera
+> la página). También puedes usarlo a mano con el flujo clásico de archivo `.json`.
+
 Copia **todo el bloque de abajo** en la IA (ChatGPT, Claude, Gemini, etc.) y, al final, pega tus problemas. La IA devolverá un JSON que puedes subir directamente a una asignatura en la página.
 
-> Flujo: abre la página → entra en (o crea) la asignatura → zona **Agregar problemas** → sube el `.json`.
+> Flujo clásico (archivo): abre la página → entra en (o crea) la asignatura → tema → zona **Agregar problemas** → sube el `.json`.
 
 ---
 
@@ -43,13 +51,22 @@ NOTACIÓN MATEMÁTICA (MathJax)
   o \[ ... \] (centradas). Ejemplo: "\\( \\sigma = \\dfrac{P}{A} \\)".
 - En JSON la barra invertida va DOBLE: \\( \\sigma \\) \\dfrac \\int, etc.
 
-DIAGRAMAS TikZ
-- "diagrama" / "diagrama_respuesta" es código TikZ que el navegador convierte a SVG
-  con el intérprete incluido en la página. Escribe SOLO el interior; el bloque completo
-  \\begin{tikzpicture}...\\end{tikzpicture} también es válido.
-- Escape JSON: cada barra invertida va DOBLE (\\draw, \\fill, \\node) y los saltos como \n.
-- Mantén los diagramas SIMPLES y en 2D (\\draw, \\fill, \\node, flechas ->, cotas <->,
-  etiquetas). Evita librerías/paquetes TikZ avanzados: el intérprete puede aproximarlos.
+DIAGRAMAS TikZ — QUÉ FUNCIONA EN ESTA PÁGINA
+El navegador convierte el TikZ a SVG con un intérprete propio (no compila LaTeX).
+Para que el dibujo salga fiel, usa SOLO estas instrucciones y mantén la figura en 2D:
+- Líneas y caminos: \\draw, \\fill, \\filldraw, con -- -| |- y cycle.
+- Formas: rectangle, circle, ellipse, arc, grid.
+- Nodos y texto: \\node[...]{...}, \\coordinate, anclas (above, below, left, right).
+- Flechas y cotas: ->, <-, <->, con [thick]/[very thick] y etiquetas node[right]{$P$}.
+- Curvas suaves: .. controls .. o to[out=..,in=..] / to[bend left].
+- Colores de xcolor (red, blue, teal, red!30!blue), opacidad, discontinuas (dashed),
+  esquinas redondeadas (rounded corners), scale/rotate y \\foreach.
+EVITA (el intérprete los aproxima o los ignora, y el dibujo puede salir mal):
+- Librerías o paquetes externos (\\usetikzlibrary, patterns, decorations, 3d, pgfplots).
+- Rellenos con tramas, degradados, sombras y efectos.
+- Diagramas 3D o proyecciones.
+Escribe SOLO el interior del tikzpicture (sin \\begin/\\end); el bloque completo
+también se acepta. Escape JSON: cada barra invertida va DOBLE y los saltos como \n.
 
 REGLAS DE FORMATO
 - JSON válido y estándar: comillas dobles, comas correctas, sin comas finales sobrantes.

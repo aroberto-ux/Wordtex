@@ -63,9 +63,12 @@ export function adaptarSvg(svg) {
 export function crearDiagramaTikZ(codigo) {
   const cont = document.createElement('div');
   cont.className = 'problema-diagrama';
+  const marco = document.createElement('div');
+  marco.className = 'diagrama-marco';
   const lienzo = document.createElement('div');
   lienzo.className = 'tikz-lienzo';
-  cont.appendChild(lienzo);
+  marco.appendChild(lienzo);
+  cont.appendChild(marco);
 
   // Se difiere un fotograma para pintar primero el resto de la tarjeta.
   requestAnimationFrame(() => {
@@ -76,6 +79,20 @@ export function crearDiagramaTikZ(codigo) {
       const adaptado = adaptarSvg(resultado.svg);
       lienzo.innerHTML = adaptado.svg;
       lienzo.dataset.colores = adaptado.conColor ? 'si' : 'no';
+
+      // Botón para ver la figura en grande (útil en figuras densas y en móvil).
+      const ampliar = document.createElement('button');
+      ampliar.type = 'button';
+      ampliar.className = 'btn-ampliar';
+      ampliar.textContent = '⤢ Ampliar';
+      ampliar.setAttribute('aria-label', 'Ampliar figura');
+      ampliar.addEventListener('click', () => {
+        marco.dispatchEvent(new CustomEvent('ampliar-figura', {
+          bubbles: true,
+          detail: { html: lienzo.outerHTML },
+        }));
+      });
+      marco.appendChild(ampliar);
 
       if (resultado.avisos.length) {
         const detalles = document.createElement('details');
@@ -93,6 +110,7 @@ export function crearDiagramaTikZ(codigo) {
       }
     } catch (e) {
       console.warn('Diagrama TikZ:', e);
+      marco.querySelector('.btn-ampliar')?.remove();
       lienzo.replaceChildren();
       const error = document.createElement('p');
       error.className = 'diagrama-error';

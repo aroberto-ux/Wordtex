@@ -8,7 +8,7 @@
 //     datos vivos.
 //
 // Sube la versión para invalidar la caché al publicar cambios.
-const VERSION = 'banco-v1';
+const VERSION = 'banco-v2';
 const CACHE = `banco-${VERSION}`;
 
 // App shell: rutas relativas para funcionar bajo /Wordtex/ en GitHub Pages.
@@ -25,6 +25,7 @@ const SHELL = [
   './js/store.js',
   './js/ui.js',
   './js/render.js',
+  './js/prompt-ia.js',
   './old/tikz.js',
 ];
 

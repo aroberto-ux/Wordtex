@@ -130,6 +130,7 @@
         </div>
         <div class="acciones-enc">
           <button type="button" id="btn-nuevo-prob" class="btn solo-editor">Nuevo problema</button>
+          <button type="button" id="btn-generar-ia" class="btn btn-sutil solo-editor">Generar con IA</button>
           <button type="button" id="btn-estudiar-tema" class="btn btn-sutil">Modo estudio</button>
           <button type="button" id="btn-exportar" class="btn btn-sutil">Exportar JSON</button>
         </div>
@@ -178,6 +179,7 @@
         <button type="button" id="btn-estudio-barajar" class="btn btn-sutil">Barajar de nuevo</button>
       </div>
 
+      <div class="estudio-barra" aria-hidden="true"><span id="estudio-barra-relleno" class="estudio-barra-relleno"></span></div>
       <p id="estudio-progreso" class="contador" aria-live="polite"></p>
       <div id="estudio-tarjeta" class="estudio-tarjeta"></div>
       <p class="atajos">Atajos: <kbd>Espacio</kbd> muestra la respuesta · <kbd>←</kbd> repasar de nuevo · <kbd>→</kbd> lo sabía · <kbd>F</kbd> favorito</p>
@@ -301,6 +303,48 @@
     </div>
   </dialog>
 
+  <!-- Diálogo: generar problemas con una IA (copiar prompt + pegar respuesta) -->
+  <dialog id="dlg-ia" class="dlg-ancho" aria-labelledby="ia-titulo">
+    <div class="form-dlg">
+      <h2 id="ia-titulo">Generar problemas con IA</h2>
+      <ol class="ia-pasos">
+        <li>
+          <strong>Copia el prompt</strong> y pégalo en tu IA (ChatGPT, Claude, Gemini…).
+          Debajo del prompt, añade los problemas que quieres convertir.
+          <div class="ia-fila">
+            <button type="button" id="ia-copiar" class="btn">Copiar prompt</button>
+            <span id="ia-copiado" class="ia-copiado" role="status" aria-live="polite"></span>
+          </div>
+          <details class="ia-ver-prompt">
+            <summary>Ver el prompt</summary>
+            <textarea id="ia-prompt" class="mono" rows="8" readonly spellcheck="false"></textarea>
+          </details>
+        </li>
+        <li>
+          <strong>Pega aquí la respuesta de la IA</strong> (el JSON). Puedes dejar las
+          vallas <code>```json</code>: se limpian solas.
+          <textarea id="ia-respuesta" class="mono" rows="8" spellcheck="false"
+                    placeholder="Pega aquí el JSON que te devolvió la IA…"></textarea>
+          <p id="ia-diagnostico" class="ia-diagnostico" role="status" aria-live="polite"></p>
+        </li>
+      </ol>
+      <div class="form-acciones">
+        <button type="button" id="ia-cancelar" class="btn btn-sutil">Cancelar</button>
+        <button type="button" id="ia-anadir" class="btn">Añadir al tema</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo: figura ampliada -->
+  <dialog id="dlg-figura" class="dlg-ancho" aria-label="Figura ampliada">
+    <div class="form-dlg">
+      <div class="figura-grande" id="figura-grande"></div>
+      <div class="form-acciones">
+        <button type="button" id="figura-cerrar" class="btn btn-sutil">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Diálogo: confirmación -->
   <dialog id="dlg-confirm" role="alertdialog" aria-labelledby="dlg-confirm-titulo" aria-describedby="dlg-confirm-texto">
     <div class="form-dlg">
@@ -376,7 +420,7 @@
     El texto se muestra tal cual escrito en LaTeX.
   </p>
 
-  <script type="module" src="js/app.js?v=2026.11.22-reticula"></script>
+  <script type="module" src="js/app.js?v=2026.12-ia-estudio-figuras"></script>
 
   <!-- Muestra el aviso si MathJax falló (marcado por el onerror del CDN) -->
   <script>
