@@ -80,6 +80,7 @@
 
       <div class="toolbar" aria-label="Búsqueda y respaldo">
         <input type="search" id="buscador-banco" placeholder="Buscar en todo el banco…" aria-label="Buscar en todo el banco" />
+        <button type="button" id="btn-estadisticas" class="btn btn-sutil">Estadísticas</button>
         <button type="button" id="btn-exportar-todo" class="btn btn-sutil">Exportar todo</button>
         <button type="button" id="btn-importar-respaldo" class="btn btn-sutil solo-editor">Importar respaldo</button>
         <button type="button" id="btn-papelera-asig" class="btn btn-sutil solo-editor">Papelera</button>
@@ -132,6 +133,7 @@
           <button type="button" id="btn-nuevo-prob" class="btn solo-editor">Nuevo problema</button>
           <button type="button" id="btn-generar-ia" class="btn btn-sutil solo-editor">Generar con IA</button>
           <button type="button" id="btn-estudiar-tema" class="btn btn-sutil">Modo estudio</button>
+          <button type="button" id="btn-imprimir" class="btn btn-sutil">Imprimir / PDF</button>
           <button type="button" id="btn-exportar" class="btn btn-sutil">Exportar JSON</button>
         </div>
       </div>
@@ -258,6 +260,10 @@
           <label><span>Diagrama de la respuesta <span class="opcional">(TikZ, opcional)</span></span>
             <textarea id="dp-diagrama-resp" class="mono" rows="4" maxlength="20000" spellcheck="false"></textarea>
           </label>
+          <label><span>Etiquetas <span class="opcional">(opcional, separadas por comas)</span></span>
+            <input type="text" id="dp-etiquetas" maxlength="400" placeholder="p. ej. voladizo, carga puntual" list="lista-etiquetas" />
+            <datalist id="lista-etiquetas"></datalist>
+          </label>
           <label><span>Fuente <span class="opcional">(opcional)</span></span>
             <input type="text" id="dp-fuente" maxlength="300" placeholder="Libro, autor o referencia" />
           </label>
@@ -299,6 +305,34 @@
       <div id="pap-lista" class="pap-lista"></div>
       <div class="form-acciones">
         <button type="button" id="pap-cerrar" class="btn btn-sutil">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo: opciones de impresión / PDF -->
+  <dialog id="dlg-print" aria-labelledby="print-titulo">
+    <div class="form-dlg">
+      <h2 id="print-titulo">Imprimir / Guardar como PDF</h2>
+      <p class="sub">Se abrirá el cuadro de impresión del navegador. Elige «Guardar como PDF» como destino.</p>
+      <label class="check-fav"><input type="checkbox" id="print-respuestas" checked /> Incluir las respuestas</label>
+      <label class="check-fav"><input type="checkbox" id="print-diagramas" checked /> Incluir los diagramas</label>
+      <p class="sub" id="print-info"></p>
+      <div class="form-acciones">
+        <button type="button" id="print-cancelar" class="btn btn-sutil">Cancelar</button>
+        <button type="button" id="print-ok" class="btn">Imprimir</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo: estadísticas de estudio (guardadas en este navegador) -->
+  <dialog id="dlg-stats" class="dlg-ancho" aria-labelledby="stats-titulo">
+    <div class="form-dlg">
+      <h2 id="stats-titulo">Estadísticas de estudio</h2>
+      <p class="sub">Se guardan solo en este navegador (no se comparten ni se sincronizan).</p>
+      <div id="stats-cuerpo"></div>
+      <div class="form-acciones">
+        <button type="button" id="stats-cerrar" class="btn btn-sutil">Cerrar</button>
+        <button type="button" id="stats-borrar" class="btn btn-peligro">Borrar estadísticas</button>
       </div>
     </div>
   </dialog>
@@ -360,6 +394,9 @@
   <!-- Avisos: región aria-live -->
   <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
 
+  <!-- Área de impresión: se rellena al imprimir y solo es visible en @media print -->
+  <div id="area-impresion" aria-hidden="true"></div>
+
   <template id="tpl-asignatura">
     <article class="card-asig">
       <h3 class="card-asig-nombre"></h3>
@@ -403,6 +440,7 @@
         </span>
       </div>
       <div class="problema-enunciado"></div>
+      <div class="problema-etiquetas"></div>
       <div class="problema-diagrama-enunciado"></div>
       <button type="button" class="link-btn btn-revelar">Mostrar respuesta</button>
       <div class="problema-respuesta" hidden>
@@ -420,7 +458,7 @@
     El texto se muestra tal cual escrito en LaTeX.
   </p>
 
-  <script type="module" src="js/app.js?v=2026.12-ia-estudio-figuras"></script>
+  <script type="module" src="js/app.js?v=2026.12-pend"></script>
 
   <!-- Muestra el aviso si MathJax falló (marcado por el onerror del CDN) -->
   <script>

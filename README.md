@@ -56,6 +56,22 @@ Si MathJax no carga (sin conexión o el CDN no responde), aparece un **aviso vis
 
 El `<head>` incluye `meta description`, etiquetas **Open Graph** y **Twitter Card**, `theme-color` (claro/oscuro) y una imagen para compartir (`assets/og-image.png`, 1200×630). Las URL de `og:url` y de la imagen apuntan a la publicación en GitHub Pages; **si cambias de dominio, actualízalas** en `index.html`.
 
+### Generar problemas con IA (desde la página)
+
+Dentro de un tema, **«Generar con IA»** abre un diálogo que **copia el prompt** ya relleno con la asignatura y el tema abiertos. Lo pegas en tu IA, y luego **pegas de vuelta el JSON** en el mismo diálogo: la página lo **valida** (tolera las vallas ```` ```json ````, indica el número de línea de un error y los campos que faltan) y **añade los problemas al tema** sin descargar ni subir archivos. El prompt vive en [`js/prompt-ia.js`](js/prompt-ia.js); [`PROMPT_IA.md`](PROMPT_IA.md) es la copia de referencia.
+
+### Etiquetas
+
+Cada problema admite **etiquetas** (palabras clave, separadas por comas en el formulario). Se muestran como chips en la lista; al pulsar una, **filtras** el tema por esa etiqueta. La búsqueda también las tiene en cuenta. Son un campo opcional del JSON (`"etiquetas": ["...", "..."]`) y se incluyen en los respaldos.
+
+### Estadísticas de estudio
+
+El botón **«Estadísticas»** (inicio) muestra tu **racha** de días, sesiones completadas, problemas repasados, **acierto a la primera** y un gráfico de actividad de los últimos 14 días. Se guardan **solo en este navegador** (como los favoritos), no se sincronizan con la nube, y puedes borrarlas.
+
+### Imprimir / PDF
+
+El botón **«Imprimir / PDF»** (dentro de un tema) prepara una hoja limpia con los problemas que ves (respeta el filtro activo) y abre el cuadro de impresión del navegador; elige **«Guardar como PDF»** como destino. Puedes **incluir o no las respuestas y los diagramas**. Conserva las fórmulas y los diagramas tal como se ven.
+
 ## Formato del JSON de problemas
 
 Puedes subir una **lista** de problemas, un **único** problema, o un objeto `{ "problemas": [ ... ] }`. Campos de cada problema:
@@ -68,6 +84,7 @@ Puedes subir una **lista** de problemas, un **único** problema, o un objeto `{ 
 | `diagrama`           | No        | Código TikZ de un diagrama para el enunciado. |
 | `respuesta`          | No        | Solución. Admite LaTeX. |
 | `diagrama_respuesta` | No        | Código TikZ de un diagrama para la respuesta. |
+| `etiquetas`          | No        | Lista de palabras clave, p. ej. `["voladizo", "carga puntual"]`. |
 | `fuente`             | No        | Libro o referencia. |
 
 - **Fórmulas:** LaTeX entre `\( ... \)` (en línea) o `\[ ... \]` (centradas), renderizadas con [MathJax](https://www.mathjax.org/). En JSON la barra invertida va **doble**: `\\( \\sigma = P/A \\)`.
@@ -91,6 +108,8 @@ Para generar los JSON con una IA, usa el prompt de [`PROMPT_IA.md`](PROMPT_IA.md
 │   ├── app.js             # Vistas, formulario, estudio, papelera, búsqueda
 │   ├── store.js           # Capa de datos (Firestore + Auth, o localStorage)
 │   ├── ui.js              # Avisos, confirmaciones, favoritos y búsqueda sin tildes
+│   ├── prompt-ia.js       # Prompt para la IA y validación del JSON pegado
+│   ├── estadisticas.js    # Estadísticas de estudio (en este navegador)
 │   └── render.js          # Diagramas TikZ locales (con adaptación al tema) y fórmulas
 ├── firebase-config.js     # Configuración de Firebase (clave pública)
 ├── firestore.rules        # Reglas de seguridad (incluye la colección `asignaturas`)
