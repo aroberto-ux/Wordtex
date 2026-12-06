@@ -41,6 +41,27 @@ export function sanearAsignatura(d) {
   return out;
 }
 
+// Normaliza etiquetas: acepta un array o una cadena separada por comas.
+// Recorta cada una, quita vacías y duplicadas (sin distinguir mayúsculas), y
+// limita el número y el largo para no inflar el documento.
+export function sanearEtiquetas(v) {
+  let bruto = [];
+  if (Array.isArray(v)) bruto = v;
+  else if (typeof v === 'string') bruto = v.split(',');
+  const vistas = new Set();
+  const out = [];
+  for (const e of bruto) {
+    const t = recortar(e, 40);
+    if (!t) continue;
+    const clave = t.toLowerCase();
+    if (vistas.has(clave)) continue;
+    vistas.add(clave);
+    out.push(t);
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
 export function sanearProblema(p) {
   const nivel = recortar(p.dificultad, 10).toLowerCase();
   return {
@@ -51,6 +72,7 @@ export function sanearProblema(p) {
     diagrama: recortar(p.diagrama, 20000),
     diagrama_respuesta: recortar(p.diagrama_respuesta, 20000),
     fuente: recortar(p.fuente, 300),
+    etiquetas: sanearEtiquetas(p.etiquetas),
   };
 }
 
