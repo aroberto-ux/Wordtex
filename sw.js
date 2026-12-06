@@ -8,7 +8,7 @@
 //     datos vivos.
 //
 // Sube la versión para invalidar la caché al publicar cambios.
-const VERSION = 'banco-v5-portfolio';
+const VERSION = 'banco-v7-morado';
 const CACHE = `banco-${VERSION}`;
 
 // App shell: rutas relativas para funcionar bajo /Wordtex/ en GitHub Pages.
