@@ -147,6 +147,7 @@ const dom = {
   // varios
   estadoNube: el('estado-nube'),
   themeToggle: el('theme-toggle'),
+  themeColor: el('theme-color'),
   tplAsig: el('tpl-asignatura'),
   tplTema: el('tpl-tema'),
   tplProb: el('tpl-problema'),
@@ -216,6 +217,8 @@ function aplicarTema(tema) {
   document.documentElement.dataset.tema = tema;
   const etiqueta = tema === 'claro' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
   dom.themeToggle.title = etiqueta;
+  // Mantiene el color de la barra del navegador acorde con el tema elegido.
+  if (dom.themeColor) dom.themeColor.content = tema === 'claro' ? '#f5f7f9' : '#0e171b';
   // El aria-label sigue la acción para que los lectores de pantalla anuncien
   // lo que hace el botón (no solo «cambiar tema»).
   dom.themeToggle.setAttribute('aria-label', etiqueta);

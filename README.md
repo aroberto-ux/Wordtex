@@ -46,6 +46,10 @@ Desde una asignatura (todos los temas) o desde un tema: problemas en **orden ale
 
 Diálogos modales con foco gestionado, avisos y contadores en regiones `aria-live`, foco visible en todos los controles y el título de cada vista recibe el foco al navegar. El botón de tema anuncia su acción (`aria-label` dinámico y `aria-pressed`). En modo oscuro los diagramas TikZ **no se invierten**: los de tonos neutros adoptan los colores del tema y los que usan colores reales se muestran sobre un panel claro, tal como se dibujaron.
 
+### Diseño visual
+
+La interfaz usa una capa visual clara y amable: fondo gris azulado suave, tarjetas blancas, verde azulado como color principal, radios grandes, botones tipo píldora y sombras discretas. **Inter** se usa para el cuerpo y **Clash Display** para títulos; ambas tienen fallbacks del sistema para mantener la página legible sin conexión. [`assets/styles.css`](assets/styles.css) conserva la estructura y los estados funcionales, mientras [`assets/modern-theme.css`](assets/modern-theme.css) aplica el tema visual. Incluye un modo oscuro equivalente y conserva una salida blanca y sobria para impresión/PDF.
+
 ### Instalable y uso sin conexión (PWA)
 
 La página es una **PWA**: se puede **instalar** (en móvil, «Añadir a la pantalla de inicio»; en escritorio, el icono de instalar de la barra de direcciones) y abre **sin conexión**. Un *service worker* ([`sw.js`](sw.js)) guarda en caché el «esqueleto» de la app (HTML, CSS, JS e iconos) con estrategia *network-first* para el HTML y *stale-while-revalidate* para los estáticos. Los datos de Firebase y el CDN de MathJax **no** se cachean, para no interferir con la nube ni con las fórmulas en vivo. Al publicar cambios, sube la constante `VERSION` dentro de `sw.js` para renovar la caché. El manifiesto está en [`manifest.webmanifest`](manifest.webmanifest) y los iconos en `assets/` (`favicon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
@@ -100,7 +104,8 @@ Para generar los JSON con una IA, usa el prompt de [`PROMPT_IA.md`](PROMPT_IA.md
 ├── manifest.webmanifest   # Manifiesto PWA (nombre, iconos, instalación)
 ├── sw.js                  # Service worker (caché del app shell, uso offline)
 ├── assets/
-│   ├── styles.css         # Estilos (tema claro/oscuro)
+│   ├── styles.css         # Estructura, estados y estilos base
+│   ├── modern-theme.css   # Tema visual claro/oscuro (tarjetas, radios, paleta)
 │   ├── favicon.svg        # Favicon
 │   ├── og-image.png       # Imagen para compartir (1200×630)
 │   └── icon-*.png         # Iconos de la PWA (192, 512 y maskable)

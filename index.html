@@ -7,8 +7,7 @@
 
   <meta name="description" content="Banco de problemas organizado por asignatura y tema, con fórmulas LaTeX, diagramas TikZ y un modo estudio tipo tarjetas. Guarda en la nube y funciona sin conexión." />
   <meta name="author" content="aroberto-ux" />
-  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" id="theme-color" content="#f5f7f9" />
   <meta name="color-scheme" content="light dark" />
 
   <!-- Compartir (Open Graph / Twitter). Las redes sociales exigen imagen PNG
@@ -35,7 +34,18 @@
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
 
+  <!-- Tipografías del sistema visual: Inter (cuerpo) + Clash Display (títulos).
+       Las pilas de fuentes del CSS mantienen la app legible sin conexión. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600&display=swap" rel="stylesheet" />
+
+  <!-- styles.css conserva la estructura funcional; modern-theme.css aplica
+       la nueva capa visual sin cambiar IDs, estados ni accesibilidad. -->
   <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/modern-theme.css?v=2026.12-modern" />
 
   <!-- MathJax renderiza las fórmulas del enunciado, la respuesta y los
        textos matemáticos dentro de los diagramas SVG locales. -->
@@ -458,7 +468,7 @@
     El texto se muestra tal cual escrito en LaTeX.
   </p>
 
-  <script type="module" src="js/app.js?v=2026.12-pend"></script>
+  <script type="module" src="js/app.js?v=2026.12-modern"></script>
 
   <!-- Muestra el aviso si MathJax falló (marcado por el onerror del CDN) -->
   <script>
