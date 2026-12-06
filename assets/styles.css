@@ -301,6 +301,22 @@ h1 {
   max-width: 66ch;
   white-space: pre-wrap;
 }
+
+/* Etiquetas (chips): neutras, clicables en la vista del tema para filtrar */
+.problema-etiquetas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+.problema-etiquetas:empty { display: none; }
+.etiqueta {
+  font: inherit;
+  font-size: var(--t-menor);
+  color: var(--muted);
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.5rem;
+  line-height: 1.5;
+}
+button.etiqueta { cursor: pointer; }
+button.etiqueta:hover { color: var(--text); border-color: var(--regla); }
+button.etiqueta[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
 .btn-revelar { justify-self: start; margin-top: var(--m); font-size: var(--t-menor); font-weight: 700; color: var(--accent); }
 .btn-revelar:hover { color: var(--accent); }
 .btn-revelar[disabled], .btn-revelar[disabled]:hover { color: var(--muted); font-weight: 400; }
@@ -401,6 +417,16 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 .dp-vista h4 { margin: var(--m) 0 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--regla); font-size: var(--t-menor); font-weight: 700; color: var(--accent); }
 .dp-vista h4:first-child { margin-top: 0; padding-top: 0; border-top: none; }
 .vacio-vista { margin: 0; color: var(--muted); font-size: var(--t-menor); }
+
+/* ───────── Diálogo: estadísticas ───────── */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: var(--m); }
+.stat-tarjeta { display: flex; flex-direction: column; gap: 0.25rem; padding: var(--m); background: var(--surface); }
+.stat-num { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.stat-etq { font-size: var(--t-menor); color: var(--muted); }
+.stats-grafico { display: block; width: 100%; height: auto; color: var(--muted); }
+.stats-barra { fill: var(--accent); }
+.stats-eje { fill: currentColor; font-size: 10px; font-family: var(--f); }
+@media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .stat-num { font-size: 1.75rem; } }
 
 /* ───────── Diálogo: generar con IA ───────── */
 .ia-pasos { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: var(--m); font-size: var(--t-lectura); }
@@ -511,4 +537,31 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
   .estudio-tarjeta.entra { animation: none; }
   .estudio-barra-relleno { transition: none; }
   .btn-ampliar { transition: none; }
+}
+
+/* ───────── Impresión / PDF ───────── */
+/* En pantalla, el área de impresión no se ve. Al imprimir se oculta la app y
+   solo se muestra esa área, compuesta para papel. */
+#area-impresion { display: none; }
+
+@media print {
+  :root { --bg: #fff; --surface: #fff; --text: #000; --muted: #333; --border: #bbb; --regla: #000; --accent: #000; }
+  html, body { background: #fff !important; color: #000 !important; }
+  /* Oculta todo lo de la interfaz */
+  .site-header, .site-footer, main.wrap, .toasts, dialog, .banner-acceso, .banner-math { display: none !important; }
+  #area-impresion { display: block !important; margin: 0; padding: 0; }
+
+  .print-cabecera { border-bottom: 2px solid #000; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+  .print-cabecera h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .print-cabecera p { margin: 0.25rem 0 0; font-size: 0.85rem; color: #333; }
+
+  .print-problema { break-inside: avoid; page-break-inside: avoid; padding: 0.75rem 0; border-bottom: 1px solid #ccc; }
+  .print-num { margin: 0 0 0.4rem; font-size: 1rem; font-weight: 700; }
+  .print-problema .problema-enunciado { font-size: 0.95rem; line-height: 1.5; max-width: none; white-space: pre-wrap; }
+  .print-rotulo { margin: 0.6rem 0 0.2rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .print-problema .respuesta-texto { font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; padding-left: 0.75rem; border-left: 2px solid #000; }
+  .print-etiquetas, .print-fuente { margin: 0.4rem 0 0; font-size: 0.78rem; color: #333; }
+  .print-problema .diagrama-marco { background: #fff; border: 1px solid #ccc; justify-content: flex-start; }
+  .print-problema .btn-ampliar, .print-problema .diagrama-avisos { display: none !important; }
+  .print-problema svg { max-width: 100%; }
 }
