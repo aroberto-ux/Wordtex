@@ -151,6 +151,8 @@ function esperarMathJax(timeoutMs = 20000) {
 }
 
 let colaMath = Promise.resolve();
+// Devuelve la promesa de la cola para que quien lo necesite (p. ej. imprimir)
+// pueda esperar a que las fórmulas estén tipografiadas.
 export function tipografiarMatematicas(scope) {
   colaMath = colaMath
     .then(async () => {
@@ -159,4 +161,5 @@ export function tipografiarMatematicas(scope) {
       return MJ.typesetPromise(scope ? [scope] : undefined);
     })
     .catch((e) => console.warn('MathJax:', e));
+  return colaMath;
 }

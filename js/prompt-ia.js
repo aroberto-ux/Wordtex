@@ -29,11 +29,15 @@ FORMATO DE SALIDA
     "diagrama":           "(opcional) código TikZ del diagrama del enunciado",
     "respuesta":          "Solución paso a paso con el resultado final.",
     "diagrama_respuesta": "(opcional) código TikZ de un diagrama para la respuesta",
+    "etiquetas":          ["(opcional)", "lista de palabras clave"],
     "fuente":             "Libro, autor o referencia (deja \\"\\" si no se conoce)"
   }
 
 - "diagrama" y "diagrama_respuesta" son OPCIONALES: inclúyelos solo si el problema
   necesita un dibujo. Si no hace falta, omítelos por completo.
+- "etiquetas" es OPCIONAL: una lista corta (2 a 5) de palabras clave en minúscula
+  que ayuden a buscar y agrupar (p. ej. ["voladizo", "carga puntual"]). Omítela si
+  no aporta nada.
 
 REGLAS DE CADA CAMPO
 - tema: en español, con mayúscula inicial. Usa nombres consistentes entre problemas de

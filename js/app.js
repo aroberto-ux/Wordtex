@@ -1,10 +1,11 @@
 // Banco de problemas · app principal.
 // Vistas: asignaturas → temas → problemas, más el modo estudio.
 
-import { iniciarStore, sanearProblema, sanearNombreTema, leerRespaldo } from './store.js?v=2026.11.22-mejoras';
-import { crearDiagramaTikZ, tipografiarMatematicas } from './render.js?v=2026.11.22-mejoras';
+import { iniciarStore, sanearProblema, sanearNombreTema, sanearEtiquetas, leerRespaldo } from './store.js?v=2026.12-pend';
+import { crearDiagramaTikZ, tipografiarMatematicas } from './render.js?v=2026.12-pend';
 import { avisar, confirmar, normalizar, esFavorito, alternarFavorito } from './ui.js?v=2026.11.22-mejoras';
-import { construirPrompt, analizarRespuestaIA } from './prompt-ia.js?v=2026.12-ia';
+import { construirPrompt, analizarRespuestaIA } from './prompt-ia.js?v=2026.12-pend';
+import { registrarSesion, resumen as resumenEstadisticas, borrarEstadisticas } from './estadisticas.js?v=2026.12-pend';
 
 const TEMA_KEY = 'banco-tema';
 const NUEVO = '__nuevo__';
@@ -30,10 +31,16 @@ const dom = {
   resBanco: el('resultados-banco'),
   resBancoInfo: el('resultados-banco-info'),
   resBancoLista: el('resultados-banco-lista'),
+  btnEstadisticas: el('btn-estadisticas'),
   btnExportarTodo: el('btn-exportar-todo'),
   btnImportarResp: el('btn-importar-respaldo'),
   fileRespaldo: el('file-respaldo'),
   btnPapeleraAsig: el('btn-papelera-asig'),
+  // estadísticas (diálogo)
+  dlgStats: el('dlg-stats'),
+  statsCuerpo: el('stats-cuerpo'),
+  statsCerrar: el('stats-cerrar'),
+  statsBorrar: el('stats-borrar'),
   // temas
   temaAsigNombre: el('tema-asig-nombre'),
   temaAsigDesc: el('tema-asig-desc'),
@@ -58,6 +65,15 @@ const dom = {
   btnNuevoProb: el('btn-nuevo-prob'),
   btnGenerarIA: el('btn-generar-ia'),
   btnEstudiarTema: el('btn-estudiar-tema'),
+  btnImprimir: el('btn-imprimir'),
+  // imprimir (diálogo)
+  dlgPrint: el('dlg-print'),
+  printRespuestas: el('print-respuestas'),
+  printDiagramas: el('print-diagramas'),
+  printInfo: el('print-info'),
+  printOk: el('print-ok'),
+  printCancelar: el('print-cancelar'),
+  areaImpresion: el('area-impresion'),
   btnVolver: el('btn-volver'),
   mensaje: el('mensaje'),
   contador: el('contador'),
@@ -97,6 +113,8 @@ const dom = {
   dpDiagrama: el('dp-diagrama'),
   dpRespuesta: el('dp-respuesta'),
   dpDiagramaResp: el('dp-diagrama-resp'),
+  dpEtiquetas: el('dp-etiquetas'),
+  listaEtiquetas: el('lista-etiquetas'),
   dpFuente: el('dp-fuente'),
   dpVista: el('dp-vista'),
   dpGuardar: el('dp-guardar'),
@@ -129,6 +147,7 @@ const dom = {
   // varios
   estadoNube: el('estado-nube'),
   themeToggle: el('theme-toggle'),
+  themeColor: el('theme-color'),
   tplAsig: el('tpl-asignatura'),
   tplTema: el('tpl-tema'),
   tplProb: el('tpl-problema'),
@@ -142,6 +161,7 @@ let problemas = [];          // activos de la asignatura abierta
 let papeleraProb = [];       // problemas borrados de la asignatura abierta
 let aidActual = null;
 let temaActual = null;
+let filtroEtiqueta = '';     // etiqueta activa en la vista del tema ('' = ninguna)
 let vista = 'asig';          // asig | temas | prob | estudio
 let desuscribirProblemas = null;
 let dlgModo = { tipo: 'crear', aid: null };
@@ -197,6 +217,8 @@ function aplicarTema(tema) {
   document.documentElement.dataset.tema = tema;
   const etiqueta = tema === 'claro' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
   dom.themeToggle.title = etiqueta;
+  // Mantiene el color de la barra del navegador acorde con el tema elegido.
+  if (dom.themeColor) dom.themeColor.content = tema === 'claro' ? '#f5f7f9' : '#0e171b';
   // El aria-label sigue la acción para que los lectores de pantalla anuncien
   // lo que hace el botón (no solo «cambiar tema»).
   dom.themeToggle.setAttribute('aria-label', etiqueta);
@@ -294,6 +316,7 @@ function abrirAsignatura(aid) {
 function abrirTema(nombre) {
   if (!aidActual) return;
   temaActual = nombre;
+  filtroEtiqueta = '';
   const asig = asigActual();
   dom.probRuta.textContent = asig ? asig.nombre : '';
   dom.asigNombre.textContent = nombre;
@@ -506,12 +529,20 @@ function problemasFiltrados() {
   const terminos = terminosDe(dom.buscador.value);
   const dif = dom.filtroDif.value;
   const soloFav = dom.filtroFav.checked;
+  const etq = filtroEtiqueta.toLowerCase();
   return problemasDelTema().filter((p) => {
     if (dif && p.dificultad !== dif) return false;
     if (soloFav && !esFavorito(aidActual, p.id)) return false;
-    if (terminos.length && !coincide(`${p.enunciado} ${p.fuente} ${p.respuesta}`, terminos)) return false;
+    if (etq && !(Array.isArray(p.etiquetas) && p.etiquetas.some((e) => e.toLowerCase() === etq))) return false;
+    const etiquetasTexto = Array.isArray(p.etiquetas) ? p.etiquetas.join(' ') : '';
+    if (terminos.length && !coincide(`${p.enunciado} ${p.fuente} ${p.respuesta} ${etiquetasTexto}`, terminos)) return false;
     return true;
   });
+}
+
+function alternarFiltroEtiqueta(e) {
+  filtroEtiqueta = filtroEtiqueta.toLowerCase() === e.toLowerCase() ? '' : e;
+  renderProblemas();
 }
 
 function renderProblemas() {
@@ -529,7 +560,9 @@ function renderProblemas() {
   } else {
     for (const p of lista) dom.lista.appendChild(crearTarjeta(p, {}));
   }
-  dom.contador.textContent = `Mostrando ${lista.length} de ${delTema.length} problema(s).`;
+  let extra = '';
+  if (filtroEtiqueta) extra = ` · filtro: etiqueta «${filtroEtiqueta}» (clic en la etiqueta para quitar)`;
+  dom.contador.textContent = `Mostrando ${lista.length} de ${delTema.length} problema(s).${extra}`;
   tipografiarMatematicas();
 }
 
@@ -577,6 +610,26 @@ function crearTarjeta(p, ctx = {}) {
   if (ctx.irTema) btnIr.addEventListener('click', ctx.irTema); else btnIr.remove();
 
   nodo.querySelector('.problema-enunciado').textContent = p.enunciado;
+
+  // Etiquetas (chips). En la vista del tema son clicables para filtrar.
+  const contEtq = nodo.querySelector('.problema-etiquetas');
+  const etqs = Array.isArray(p.etiquetas) ? p.etiquetas : [];
+  if (etqs.length && contEtq) {
+    for (const e of etqs) {
+      const chip = document.createElement(ctx.soloLectura ? 'span' : 'button');
+      chip.className = 'etiqueta';
+      chip.textContent = e;
+      if (!ctx.soloLectura) {
+        chip.type = 'button';
+        chip.title = 'Filtrar por «' + e + '»';
+        chip.setAttribute('aria-pressed', String(filtroEtiqueta.toLowerCase() === e.toLowerCase()));
+        chip.addEventListener('click', () => alternarFiltroEtiqueta(e));
+      }
+      contEtq.appendChild(chip);
+    }
+  } else if (contEtq) {
+    contEtq.remove();
+  }
 
   const contDiagEnun = nodo.querySelector('.problema-diagrama-enunciado');
   if (p.diagrama) contDiagEnun.appendChild(crearDiagramaTikZ(p.diagrama));
@@ -648,6 +701,8 @@ function abrirFormProblema(p, aid = aidActual) {
   dom.dpDiagrama.value = nuevo ? '' : (p.diagrama || '');
   dom.dpRespuesta.value = nuevo ? '' : (p.respuesta || '');
   dom.dpDiagramaResp.value = nuevo ? '' : (p.diagrama_respuesta || '');
+  dom.dpEtiquetas.value = nuevo ? '' : (Array.isArray(p.etiquetas) ? p.etiquetas.join(', ') : '');
+  poblarDatalistEtiquetas();
   dom.dpFuente.value = nuevo ? '' : (p.fuente || '');
   actualizarVistaPrevia();
   dom.dlgProblema.showModal();
@@ -664,8 +719,32 @@ function datosForm() {
     respuesta: dom.dpRespuesta.value.trim(),
     diagrama: dom.dpDiagrama.value.trim(),
     diagrama_respuesta: dom.dpDiagramaResp.value.trim(),
+    etiquetas: sanearEtiquetas(dom.dpEtiquetas.value),
     fuente: dom.dpFuente.value.trim(),
   };
+}
+
+// Reúne todas las etiquetas usadas en la asignatura abierta (ordenadas) para
+// sugerirlas en el formulario y poblar el <datalist>.
+function etiquetasDeAsignatura() {
+  const vistas = new Map(); // clave en minúsculas -> forma mostrada
+  for (const p of problemas) {
+    for (const e of (Array.isArray(p.etiquetas) ? p.etiquetas : [])) {
+      const k = e.toLowerCase();
+      if (!vistas.has(k)) vistas.set(k, e);
+    }
+  }
+  return [...vistas.values()].sort((a, b) => a.localeCompare(b));
+}
+
+function poblarDatalistEtiquetas() {
+  if (!dom.listaEtiquetas) return;
+  dom.listaEtiquetas.innerHTML = '';
+  for (const e of etiquetasDeAsignatura()) {
+    const o = document.createElement('option');
+    o.value = e;
+    dom.listaEtiquetas.appendChild(o);
+  }
 }
 
 function actualizarVistaPrevia() {
@@ -1063,6 +1142,96 @@ function exportar() {
   mostrarMensaje(`Exportados ${delTema.length} problema(s) del tema «${temaActual}».`, 'ok');
 }
 
+/* ---------- Imprimir / PDF ---------- */
+
+function abrirDialogoImprimir() {
+  if (temaActual === null) return;
+  const n = problemasFiltrados().length;
+  dom.printInfo.textContent = n > 0
+    ? `Se imprimirán ${n} problema(s) del tema «${temaActual}» (los que ves ahora con el filtro aplicado).`
+    : 'No hay problemas que coincidan con el filtro actual.';
+  dom.printOk.disabled = n === 0;
+  dom.dlgPrint.showModal();
+}
+
+async function imprimir() {
+  const incluirResp = dom.printRespuestas.checked;
+  const incluirDiag = dom.printDiagramas.checked;
+  const asig = asigActual();
+  const lista = problemasFiltrados();
+  dom.dlgPrint.close();
+  if (lista.length === 0) return;
+
+  const area = dom.areaImpresion;
+  area.replaceChildren();
+
+  // Cabecera de la hoja
+  const cab = document.createElement('div');
+  cab.className = 'print-cabecera';
+  const h = document.createElement('h1');
+  h.textContent = (asig ? asig.nombre + ' · ' : '') + (temaActual || '');
+  const meta = document.createElement('p');
+  const fecha = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+  meta.textContent = `${lista.length} problema(s) · ${fecha}`;
+  cab.append(h, meta);
+  area.appendChild(cab);
+
+  lista.forEach((p, i) => {
+    const art = document.createElement('article');
+    art.className = 'print-problema';
+
+    const titulo = document.createElement('h2');
+    titulo.className = 'print-num';
+    titulo.textContent = `${i + 1}.` + (p.dificultad ? `  [${p.dificultad}]` : '');
+    art.appendChild(titulo);
+
+    const enun = document.createElement('div');
+    enun.className = 'problema-enunciado';
+    enun.textContent = p.enunciado;
+    art.appendChild(enun);
+
+    if (incluirDiag && p.diagrama) art.appendChild(crearDiagramaTikZ(p.diagrama));
+
+    const etqs = Array.isArray(p.etiquetas) ? p.etiquetas : [];
+    if (etqs.length) {
+      const e = document.createElement('p');
+      e.className = 'print-etiquetas';
+      e.textContent = 'Etiquetas: ' + etqs.join(', ');
+      art.appendChild(e);
+    }
+
+    if (incluirResp && (p.respuesta || (incluirDiag && p.diagrama_respuesta))) {
+      const rotulo = document.createElement('p');
+      rotulo.className = 'print-rotulo';
+      rotulo.textContent = 'Respuesta';
+      art.appendChild(rotulo);
+      if (p.respuesta) {
+        const rt = document.createElement('div');
+        rt.className = 'respuesta-texto';
+        rt.textContent = p.respuesta;
+        art.appendChild(rt);
+      }
+      if (incluirDiag && p.diagrama_respuesta) art.appendChild(crearDiagramaTikZ(p.diagrama_respuesta));
+    }
+
+    if (p.fuente) {
+      const f = document.createElement('p');
+      f.className = 'print-fuente';
+      f.textContent = 'Fuente: ' + p.fuente;
+      art.appendChild(f);
+    }
+    area.appendChild(art);
+  });
+
+  // Espera a que los diagramas (se pintan en requestAnimationFrame) y las
+  // fórmulas (MathJax, asíncrono) estén listos antes de abrir el cuadro de impresión.
+  avisar('Preparando la impresión…', { ms: 2500 });
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  try { await tipografiarMatematicas(area); } catch { /* sigue igual */ }
+  await new Promise((r) => setTimeout(r, 150));
+  window.print();
+}
+
 async function exportarTodo() {
   dom.btnExportarTodo.disabled = true;
   try {
@@ -1099,6 +1268,117 @@ async function importarRespaldo(archivo) {
   if (res) avisar(`Importadas ${res.asignaturas} asignatura(s) y ${res.problemas} problema(s).`, { tipo: 'ok' });
 }
 
+/* ---------- Estadísticas de estudio ---------- */
+
+function abrirEstadisticas() {
+  pintarEstadisticas();
+  dom.dlgStats.showModal();
+}
+
+function pintarEstadisticas() {
+  const r = resumenEstadisticas({ dias: 14 });
+  const cont = dom.statsCuerpo;
+  cont.replaceChildren();
+
+  if (r.totSesiones === 0) {
+    const v = document.createElement('p');
+    v.className = 'vacio';
+    v.textContent = 'Aún no has terminado ninguna sesión de estudio. Completa un repaso y vuelve aquí.';
+    cont.appendChild(v);
+    dom.statsBorrar.disabled = true;
+    return;
+  }
+  dom.statsBorrar.disabled = false;
+
+  // Tarjetas de números clave
+  const tarjetas = [
+    ['Racha', r.racha + (r.racha === 1 ? ' día' : ' días')],
+    ['Sesiones', String(r.totSesiones)],
+    ['Problemas repasados', String(r.totProblemas)],
+    ['Acierto a la primera', r.acierto + '%'],
+    ['Días activos', String(r.diasActivos)],
+    ['Repasos extra', String(r.totRepasos)],
+  ];
+  const grid = document.createElement('div');
+  grid.className = 'stats-grid';
+  for (const [etq, val] of tarjetas) {
+    const c = document.createElement('div');
+    c.className = 'stat-tarjeta';
+    const n = document.createElement('span');
+    n.className = 'stat-num';
+    n.textContent = val;
+    const e = document.createElement('span');
+    e.className = 'stat-etq';
+    e.textContent = etq;
+    c.append(n, e);
+    grid.appendChild(c);
+  }
+  cont.appendChild(grid);
+
+  // Gráfico de barras de los últimos 14 días (SVG, sin librerías)
+  const h3 = document.createElement('h3');
+  h3.className = 'dp-vista-titulo';
+  h3.textContent = 'Actividad (últimos 14 días)';
+  cont.appendChild(h3);
+  cont.appendChild(graficoActividad(r.porDia));
+}
+
+// Gráfico de barras en SVG; usa los colores del tema vía currentColor/variables.
+function graficoActividad(porDia) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 560, H = 160, padB = 22, padL = 4;
+  const max = Math.max(1, ...porDia.map((d) => d.total));
+  const n = porDia.length;
+  const hueco = 6;
+  const ancho = (W - padL * 2 - hueco * (n - 1)) / n;
+
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'stats-grafico');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Problemas estudiados por día en los últimos 14 días');
+
+  porDia.forEach((d, i) => {
+    const x = padL + i * (ancho + hueco);
+    const alto = d.total > 0 ? Math.max(2, (d.total / max) * (H - padB - 10)) : 0;
+    const y = H - padB - alto;
+    if (alto > 0) {
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', x.toFixed(1));
+      rect.setAttribute('y', y.toFixed(1));
+      rect.setAttribute('width', ancho.toFixed(1));
+      rect.setAttribute('height', alto.toFixed(1));
+      rect.setAttribute('class', 'stats-barra');
+      const t = document.createElementNS(NS, 'title');
+      t.textContent = `${d.clave}: ${d.total} problema(s)`;
+      rect.appendChild(t);
+      svg.appendChild(rect);
+    }
+    // Etiqueta del día (DD) bajo cada barra
+    const txt = document.createElementNS(NS, 'text');
+    txt.setAttribute('x', (x + ancho / 2).toFixed(1));
+    txt.setAttribute('y', (H - padB + 14).toFixed(1));
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('class', 'stats-eje');
+    txt.textContent = d.clave.slice(8); // DD
+    svg.appendChild(txt);
+  });
+  return svg;
+}
+
+async function borrarEstadisticasUI() {
+  const ok = await confirmar({
+    titulo: 'Borrar estadísticas',
+    texto: 'Se borrará todo el historial de estudio guardado en este navegador. No afecta a los problemas ni a la nube.',
+    aceptar: 'Borrar',
+    peligro: true,
+  });
+  if (!ok) return;
+  borrarEstadisticas();
+  pintarEstadisticas();
+  avisar('Estadísticas borradas.', { tipo: 'ok' });
+}
+
 /* ---------- Modo estudio ---------- */
 
 let est = null;
@@ -1110,7 +1390,7 @@ const barajarLista = (arr) => {
 
 function abrirEstudio(ambito) {
   if (!aidActual) return;
-  est = { ambito, cola: [], total: 0, sabidas: 0, repasos: 0, revelada: false };
+  est = { ambito, cola: [], total: 0, sabidas: 0, repasos: 0, revelada: false, registrada: false };
   const asig = asigActual();
   dom.estudioRuta.textContent = asig ? asig.nombre : '';
   dom.estudioTitulo.textContent = ambito === 'tema' ? `Modo estudio · ${temaActual}` : 'Modo estudio · toda la asignatura';
@@ -1132,6 +1412,7 @@ function armarMazo() {
   est.sabidas = 0;
   est.repasos = 0;
   est.revelada = false;
+  est.registrada = false;
   renderEstudio();
 }
 
@@ -1163,6 +1444,19 @@ function renderEstudio() {
   }
   if (est.cola.length === 0) {
     actualizarBarraEstudio();
+    // Registra la sesión una sola vez al completar el mazo.
+    if (!est.registrada) {
+      est.registrada = true;
+      const asig = asigActual();
+      registrarSesion({
+        asignatura: asig ? asig.nombre : '',
+        tema: est.ambito === 'tema' ? temaActual : '',
+        ambito: est.ambito,
+        total: est.total,
+        sabidas: est.sabidas,
+        repasos: est.repasos,
+      });
+    }
     dom.estudioProgreso.textContent = `Completado: ${est.total} de ${est.total}.`;
     const fin = document.createElement('div');
     fin.className = 'estudio-fin';
@@ -1324,6 +1618,12 @@ function enlazarEventos() {
     try { await store.cerrarSesion(); avisar('Sesión cerrada.'); } catch (e) { console.error(e); }
   });
 
+  // Estadísticas
+  dom.btnEstadisticas.addEventListener('click', abrirEstadisticas);
+  dom.statsCerrar.addEventListener('click', () => dom.dlgStats.close());
+  dom.statsBorrar.addEventListener('click', borrarEstadisticasUI);
+  cerrarAlClicFuera(dom.dlgStats);
+
   // Respaldo y papelera
   dom.btnExportarTodo.addEventListener('click', exportarTodo);
   dom.btnImportarResp.addEventListener('click', () => dom.fileRespaldo.click());
@@ -1353,6 +1653,12 @@ function enlazarEventos() {
   dom.btnNuevoProb.addEventListener('click', () => abrirFormProblema(null));
   dom.btnEstudiarTema.addEventListener('click', () => abrirEstudio('tema'));
   dom.btnExportar.addEventListener('click', exportar);
+
+  // Imprimir / PDF
+  dom.btnImprimir.addEventListener('click', abrirDialogoImprimir);
+  dom.printOk.addEventListener('click', imprimir);
+  dom.printCancelar.addEventListener('click', () => dom.dlgPrint.close());
+  cerrarAlClicFuera(dom.dlgPrint);
 
   // Generar con IA
   dom.btnGenerarIA.addEventListener('click', abrirDialogoIA);
