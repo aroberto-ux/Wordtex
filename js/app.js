@@ -218,7 +218,7 @@ function aplicarTema(tema) {
   const etiqueta = tema === 'claro' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
   dom.themeToggle.title = etiqueta;
   // Mantiene el color de la barra del navegador acorde con el tema elegido.
-  if (dom.themeColor) dom.themeColor.content = tema === 'claro' ? '#f5f7f9' : '#0e171b';
+  if (dom.themeColor) dom.themeColor.content = tema === 'claro' ? '#f2f2f0' : '#000000';
   // El aria-label sigue la acción para que los lectores de pantalla anuncien
   // lo que hace el botón (no solo «cambiar tema»).
   dom.themeToggle.setAttribute('aria-label', etiqueta);
@@ -228,8 +228,8 @@ function aplicarTema(tema) {
 function iniciarTema() {
   let guardado = null;
   try { guardado = localStorage.getItem(TEMA_KEY); } catch { /* ignore */ }
-  const claro = window.matchMedia('(prefers-color-scheme: light)').matches;
-  aplicarTema(guardado || (claro ? 'claro' : 'oscuro'));
+  // Por defecto, oscuro (como el portafolio); el botón permite cambiarlo.
+  aplicarTema(guardado || 'oscuro');
   dom.themeToggle.addEventListener('click', () => {
     aplicarTema(document.documentElement.dataset.tema === 'claro' ? 'oscuro' : 'claro');
   });
