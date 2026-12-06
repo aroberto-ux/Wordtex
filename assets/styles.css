@@ -133,6 +133,18 @@ html[data-tema="oscuro"] .ico-luna { display: none; }
 .banner-acceso { margin: 0; padding: 0.5rem 0; background: var(--text); color: var(--bg); font-size: var(--t-menor); }
 .banner-acceso { padding-left: max(var(--pad), calc((100% - var(--w)) / 2 + var(--pad))); padding-right: var(--pad); }
 
+/* Aviso de fallo de MathJax: franja de advertencia con el acento de peligro */
+.banner-math {
+  margin: 0;
+  padding: 0.5rem 0;
+  padding-left: max(var(--pad), calc((100% - var(--w)) / 2 + var(--pad)));
+  padding-right: var(--pad);
+  background: var(--peligro);
+  color: var(--peligro-ink);
+  font-size: var(--t-menor);
+  font-weight: 700;
+}
+
 /* ───────── Titulares: escala extrema, asimetría ───────── */
 .encabezado {
   display: grid;

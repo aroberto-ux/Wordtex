@@ -179,7 +179,12 @@ const terminosDe = (q) => normalizar(q).trim().split(/\s+/).filter(Boolean);
 
 function aplicarTema(tema) {
   document.documentElement.dataset.tema = tema;
-  dom.themeToggle.title = tema === 'claro' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
+  const etiqueta = tema === 'claro' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
+  dom.themeToggle.title = etiqueta;
+  // El aria-label sigue la acción para que los lectores de pantalla anuncien
+  // lo que hace el botón (no solo «cambiar tema»).
+  dom.themeToggle.setAttribute('aria-label', etiqueta);
+  dom.themeToggle.setAttribute('aria-pressed', tema === 'oscuro' ? 'true' : 'false');
   try { localStorage.setItem(TEMA_KEY, tema); } catch { /* ignore */ }
 }
 function iniciarTema() {

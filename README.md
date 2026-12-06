@@ -44,7 +44,17 @@ Desde una asignatura (todos los temas) o desde un tema: problemas en **orden ale
 
 ### Accesibilidad
 
-Diálogos modales con foco gestionado, avisos y contadores en regiones `aria-live`, foco visible en todos los controles y el título de cada vista recibe el foco al navegar. En modo oscuro los diagramas TikZ **no se invierten**: los de tonos neutros adoptan los colores del tema y los que usan colores reales se muestran sobre un panel claro, tal como se dibujaron.
+Diálogos modales con foco gestionado, avisos y contadores en regiones `aria-live`, foco visible en todos los controles y el título de cada vista recibe el foco al navegar. El botón de tema anuncia su acción (`aria-label` dinámico y `aria-pressed`). En modo oscuro los diagramas TikZ **no se invierten**: los de tonos neutros adoptan los colores del tema y los que usan colores reales se muestran sobre un panel claro, tal como se dibujaron.
+
+### Instalable y uso sin conexión (PWA)
+
+La página es una **PWA**: se puede **instalar** (en móvil, «Añadir a la pantalla de inicio»; en escritorio, el icono de instalar de la barra de direcciones) y abre **sin conexión**. Un *service worker* ([`sw.js`](sw.js)) guarda en caché el «esqueleto» de la app (HTML, CSS, JS e iconos) con estrategia *network-first* para el HTML y *stale-while-revalidate* para los estáticos. Los datos de Firebase y el CDN de MathJax **no** se cachean, para no interferir con la nube ni con las fórmulas en vivo. Al publicar cambios, sube la constante `VERSION` dentro de `sw.js` para renovar la caché. El manifiesto está en [`manifest.webmanifest`](manifest.webmanifest) y los iconos en `assets/` (`favicon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
+
+Si MathJax no carga (sin conexión o el CDN no responde), aparece un **aviso visible** y el texto LaTeX se muestra tal cual, en lugar de fallar en silencio.
+
+### Compartir enlaces (SEO / redes)
+
+El `<head>` incluye `meta description`, etiquetas **Open Graph** y **Twitter Card**, `theme-color` (claro/oscuro) y una imagen para compartir (`assets/og-image.png`, 1200×630). Las URL de `og:url` y de la imagen apuntan a la publicación en GitHub Pages; **si cambias de dominio, actualízalas** en `index.html`.
 
 ## Formato del JSON de problemas
 
@@ -69,17 +79,23 @@ Para generar los JSON con una IA, usa el prompt de [`PROMPT_IA.md`](PROMPT_IA.md
 
 ```
 .
-├── index.html          # Página (home de asignaturas + vista de problemas)
-├── assets/styles.css   # Estilos (tema claro/oscuro)
+├── index.html             # Página (home de asignaturas + vista de problemas)
+├── manifest.webmanifest   # Manifiesto PWA (nombre, iconos, instalación)
+├── sw.js                  # Service worker (caché del app shell, uso offline)
+├── assets/
+│   ├── styles.css         # Estilos (tema claro/oscuro)
+│   ├── favicon.svg        # Favicon
+│   ├── og-image.png       # Imagen para compartir (1200×630)
+│   └── icon-*.png         # Iconos de la PWA (192, 512 y maskable)
 ├── js/
-│   ├── app.js          # Vistas, formulario, estudio, papelera, búsqueda
-│   ├── store.js        # Capa de datos (Firestore + Auth, o localStorage)
-│   ├── ui.js           # Avisos, confirmaciones, favoritos y búsqueda sin tildes
-│   └── render.js       # Diagramas TikZ locales (con adaptación al tema) y fórmulas
-├── firebase-config.js  # Configuración de Firebase (clave pública)
-├── firestore.rules     # Reglas de seguridad (incluye la colección `asignaturas`)
-├── vendor/             # KaTeX empaquetado (del proyecto anterior)
-└── old/                # Editor LaTeX/Typst archivado
+│   ├── app.js             # Vistas, formulario, estudio, papelera, búsqueda
+│   ├── store.js           # Capa de datos (Firestore + Auth, o localStorage)
+│   ├── ui.js              # Avisos, confirmaciones, favoritos y búsqueda sin tildes
+│   └── render.js          # Diagramas TikZ locales (con adaptación al tema) y fórmulas
+├── firebase-config.js     # Configuración de Firebase (clave pública)
+├── firestore.rules        # Reglas de seguridad (incluye la colección `asignaturas`)
+├── vendor/                # KaTeX empaquetado (del proyecto anterior)
+└── old/                   # Editor LaTeX/Typst archivado
 ```
 
 ## Configuración de Firestore

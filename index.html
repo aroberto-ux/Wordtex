@@ -5,6 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Banco de problemas</title>
 
+  <meta name="description" content="Banco de problemas organizado por asignatura y tema, con fórmulas LaTeX, diagramas TikZ y un modo estudio tipo tarjetas. Guarda en la nube y funciona sin conexión." />
+  <meta name="author" content="aroberto-ux" />
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Compartir (Open Graph / Twitter). Las redes sociales exigen imagen PNG
+       y, casi siempre, URL ABSOLUTA. Están fijadas a la publicación actual en
+       GitHub Pages; si cambias de dominio, actualiza og:url y las dos imágenes. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Banco de problemas" />
+  <meta property="og:title" content="Banco de problemas" />
+  <meta property="og:description" content="Organiza problemas por asignatura y tema, con fórmulas LaTeX, diagramas TikZ y modo estudio. Guarda en la nube y funciona sin conexión." />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:url" content="https://aroberto-ux.github.io/Wordtex/" />
+  <meta property="og:image" content="https://aroberto-ux.github.io/Wordtex/assets/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Banco de problemas" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Banco de problemas" />
+  <meta name="twitter:description" content="Organiza problemas por asignatura y tema, con fórmulas LaTeX, diagramas TikZ y modo estudio." />
+  <meta name="twitter:image" content="https://aroberto-ux.github.io/Wordtex/assets/og-image.png" />
+
+  <!-- Favicon e instalación (PWA) -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
 
   <link rel="stylesheet" href="assets/styles.css" />
 
@@ -17,7 +46,7 @@
     };
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
-          onerror="window.__mathFallo=true;console.error('No se pudo cargar MathJax desde el CDN')"></script>
+          onerror="window.__mathFallo=true;document.documentElement.setAttribute('data-math','fallo');console.error('No se pudo cargar MathJax desde el CDN')"></script>
 </head>
 <body data-editor="no">
   <header class="site-header">
@@ -340,6 +369,37 @@
     </article>
   </template>
 
+  <!-- Aviso visible si el CDN de MathJax no carga: el texto LaTeX queda crudo,
+       así que se le explica al usuario en vez de dejarlo solo en la consola. -->
+  <p id="aviso-math" class="banner-math" role="alert" hidden>
+    No se pudieron cargar las fórmulas (sin conexión o el servicio de MathJax no respondió).
+    El texto se muestra tal cual escrito en LaTeX.
+  </p>
+
   <script type="module" src="js/app.js?v=2026.11.22-reticula"></script>
+
+  <!-- Muestra el aviso si MathJax falló (marcado por el onerror del CDN) -->
+  <script>
+    (function () {
+      var aviso = document.getElementById('aviso-math');
+      function revisar() {
+        if (window.__mathFallo && aviso) aviso.hidden = false;
+      }
+      revisar();
+      window.addEventListener('load', revisar);
+    })();
+  </script>
+
+  <!-- Registro del service worker (PWA: instalable y uso sin conexión).
+       Ruta relativa para funcionar bajo /Wordtex/ en GitHub Pages. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (e) {
+          console.warn('No se pudo registrar el service worker:', e);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
