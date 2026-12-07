@@ -38,7 +38,7 @@ Eliminar una asignatura, un tema o un problema **no los destruye**: se mueven a 
 
 ### Modo estudio
 
-Desde una asignatura (todos los temas) o desde un tema: problemas en **orden aleatorio**, de uno en uno y con la respuesta oculta. Tras ver la respuesta, marca **Lo sabía** (sale del mazo) o **Repasar de nuevo** (vuelve al final). Filtros por dificultad y por favoritos. Atajos: `Espacio` muestra la respuesta, `←` repasar, `→` lo sabía, `F` favorito.
+Desde una asignatura (todos los temas) o desde un tema: problemas en **orden aleatorio**, de uno en uno y con la respuesta oculta. Tras ver la respuesta, marca **Lo sabía** (sale del mazo) o **Repasar de nuevo** (vuelve al final). Es un **modo concentración**: desaparecen la barra superior, el pie y los títulos; solo quedan *Salir*, el progreso, un menú plegado de *Opciones* (filtros y atajos) y el problema. Si el problema tiene figura, el enunciado va a la izquierda y el diagrama a la derecha; los botones de respuesta se quedan fijos abajo mientras lees. Filtros por dificultad y por favoritos. Atajos: `Espacio` muestra la respuesta, `←` repasar, `→` lo sabía, `F` favorito, `Esc` salir.
 
 > Los **favoritos** se guardan en este navegador (no se comparten ni se sincronizan entre dispositivos).
 
