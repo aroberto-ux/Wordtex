@@ -334,7 +334,7 @@
       requestAnimationFrame(() => { carruselPendiente = false; construirCarrusel(); });
     }).observe(grid, { childList: true, subtree: true, characterData: true });
   }
-  // ---------- Hojas de oxalis sueltas por todo el fondo ----------
+  // ---------- Hojas de oxalis sueltas en el banner ----------
   // Posiciones pseudoaleatorias pero fijas (misma semilla → mismo dibujo en cada visita).
   function sembrar(capa, n, semilla) {
     if (!capa || capa.childElementCount) return;
@@ -365,8 +365,7 @@
     capa.appendChild(frag);
   }
   const pocos = window.matchMedia('(max-width: 700px)').matches;
-  sembrar(document.querySelector('.petalos-hero'), pocos ? 6 : 11, 7919);
-  sembrar(document.querySelector('.petalos-pagina'), pocos ? 7 : 13, 104729);
+  sembrar(document.querySelector('.petalos-hero'), pocos ? 2 : 4, 7919);
 
   // El carrusel solo se anima mientras el hero está en pantalla
   if (hero && 'IntersectionObserver' in window) {
