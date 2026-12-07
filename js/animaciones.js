@@ -334,17 +334,17 @@
       requestAnimationFrame(() => { carruselPendiente = false; construirCarrusel(); });
     }).observe(grid, { childList: true, subtree: true, characterData: true });
   }
-  // ---------- Pétalos de oxalis por todo el fondo ----------
+  // ---------- Hojas de oxalis sueltas por todo el fondo ----------
   // Posiciones pseudoaleatorias pero fijas (misma semilla → mismo dibujo en cada visita).
   function sembrar(capa, n, semilla) {
     if (!capa || capa.childElementCount) return;
     let s = semilla;
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    const tipos = ['foliolo', 'foliolo', 'foliolo', 'hoja', 'petalo', 'petalo', 'flor'];
+    const tipos = ['foliolo', 'foliolo', 'hoja'];
     const frag = document.createDocumentFragment();
     for (let i = 0; i < n; i++) {
       const tipo = tipos[Math.floor(rnd() * tipos.length)];
-      const base = tipo === 'hoja' ? 46 : tipo === 'foliolo' ? 26 : tipo === 'flor' ? 22 : 12;
+      const base = tipo === 'hoja' ? 46 : 26;
       const el = document.createElement('span');
       el.className = 'petalo p-' + tipo;
       const v = {
@@ -365,8 +365,8 @@
     capa.appendChild(frag);
   }
   const pocos = window.matchMedia('(max-width: 700px)').matches;
-  sembrar(document.querySelector('.petalos-hero'), pocos ? 14 : 26, 7919);
-  sembrar(document.querySelector('.petalos-pagina'), pocos ? 16 : 30, 104729);
+  sembrar(document.querySelector('.petalos-hero'), pocos ? 6 : 11, 7919);
+  sembrar(document.querySelector('.petalos-pagina'), pocos ? 7 : 13, 104729);
 
   // El carrusel solo se anima mientras el hero está en pantalla
   if (hero && 'IntersectionObserver' in window) {
