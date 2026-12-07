@@ -173,6 +173,20 @@
     if (s) obsVistas.observe(s, { attributes: true, attributeFilter: ['hidden'] });
   });
 
+  /* ---------- Luz que sigue al cursor en las tarjetas ---------- */
+  const SELECTOR_LUZ = '.card-asig, .problema, .estudio-tarjeta, .timeline-panel';
+  let tarjetaLuz = null;
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const t = e.target instanceof Element ? e.target.closest(SELECTOR_LUZ) : null;
+    if (tarjetaLuz && tarjetaLuz !== t) { tarjetaLuz.style.removeProperty('--mx'); tarjetaLuz.style.removeProperty('--my'); }
+    tarjetaLuz = t;
+    if (!t) return;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+
   /* ---------- Carrusel infinito de asignaturas (hero) ---------- */
   const grid = $('#grid-asignaturas');
   const carrusel = $('#hero-carrusel');
