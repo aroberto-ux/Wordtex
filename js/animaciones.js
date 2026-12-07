@@ -187,6 +187,22 @@
     t.style.setProperty('--my', (e.clientY - r.top) + 'px');
   }, { passive: true });
 
+  /* ---------- Modo estudio: Esc para salir ---------- */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const vista = document.getElementById('vista-estudio');
+    if (!vista || vista.hidden || document.querySelector('dialog[open]')) return;
+    const opciones = vista.querySelector('.estudio-opciones[open]');
+    if (opciones) { opciones.open = false; return; }   // primero cierra el menú de opciones
+    const salir = document.getElementById('btn-volver-estudio');
+    if (salir) salir.click();
+  });
+  // Cerrar «Opciones» al hacer clic fuera
+  document.addEventListener('click', (e) => {
+    const abierto = document.querySelector('.estudio-opciones[open]');
+    if (abierto && !abierto.contains(e.target)) abierto.open = false;
+  });
+
   /* ---------- Carrusel infinito de asignaturas (hero) ---------- */
   const grid = $('#grid-asignaturas');
   const carrusel = $('#hero-carrusel');
