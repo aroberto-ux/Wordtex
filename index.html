@@ -44,7 +44,7 @@
   <!-- styles.css conserva la estructura funcional; portfolio-theme.css aplica
        el lenguaje visual del portafolio sin cambiar IDs, estados ni accesibilidad. -->
   <link rel="stylesheet" href="assets/styles.css" />
-  <link rel="stylesheet" href="assets/portfolio-theme.css?v=2026.12-morado" />
+  <link rel="stylesheet" href="assets/portfolio-theme.css?v=2026.12-fondo" />
 
   <!-- MathJax renderiza las fórmulas del enunciado, la respuesta y los
        textos matemáticos dentro de los diagramas SVG locales. -->
@@ -58,6 +58,14 @@
           onerror="window.__mathFallo=true;document.documentElement.setAttribute('data-math','fallo');console.error('No se pudo cargar MathJax desde el CDN')"></script>
 </head>
 <body data-editor="no">
+  <!-- Fondo decorativo: retícula tenue, brillos difusos y grano (solo estética) -->
+  <div class="fondo-deco" aria-hidden="true">
+    <span class="fondo-reticula"></span>
+    <span class="fondo-brillo fondo-brillo-1"></span>
+    <span class="fondo-brillo fondo-brillo-2"></span>
+    <span class="fondo-brillo fondo-brillo-3"></span>
+    <span class="fondo-grano"></span>
+  </div>
   <header class="site-header" id="site-header">
     <div class="header-top">
       <div class="nav-izq">
@@ -573,7 +581,7 @@
     El texto se muestra tal cual escrito en LaTeX.
   </p>
 
-  <script defer src="js/animaciones.js?v=2026.12-portfolio"></script>
+  <script defer src="js/animaciones.js?v=2026.12-fondo"></script>
   <script type="module" src="js/app.js?v=2026.12-portfolio"></script>
 
   <!-- Muestra el aviso si MathJax falló (marcado por el onerror del CDN) -->
