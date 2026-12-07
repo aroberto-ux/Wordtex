@@ -22,7 +22,16 @@
 
   /* ---------- Navbar ---------- */
   const header = $('#site-header');
-  const alScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 50);
+  // Se agrupa en un fotograma: no se consulta el scroll en cada evento.
+  let scrollPendiente = false;
+  const alScroll = () => {
+    if (scrollPendiente) return;
+    scrollPendiente = true;
+    requestAnimationFrame(() => {
+      scrollPendiente = false;
+      if (header) header.classList.toggle('scrolled', window.scrollY > 50);
+    });
+  };
   window.addEventListener('scroll', alScroll, { passive: true });
   alScroll();
 
@@ -167,25 +176,45 @@
     obsTarjetas.observe(c, { childList: true });
   });
   // Al cambiar de vista se olvida lo visto: entrar a un tema vuelve a animar.
-  const obsVistas = new MutationObserver(() => vistos.clear());
+  const marcarModoEstudio = () => {
+    const est = document.getElementById('vista-estudio');
+    document.body.classList.toggle('modo-estudio', !!est && !est.hidden);
+  };
+  const obsVistas = new MutationObserver(() => { vistos.clear(); marcarModoEstudio(); });
+  marcarModoEstudio();
+  const banner = document.getElementById('banner-acceso');
+  if (banner) {
+    const marcarBanner = () => document.body.classList.toggle('con-banner', !banner.hidden);
+    new MutationObserver(marcarBanner).observe(banner, { attributes: true, attributeFilter: ['hidden'] });
+    marcarBanner();
+  }
   VISTAS.forEach((id) => {
     const s = document.getElementById(id);
     if (s) obsVistas.observe(s, { attributes: true, attributeFilter: ['hidden'] });
   });
 
-  /* ---------- Luz que sigue al cursor en las tarjetas ---------- */
-  const SELECTOR_LUZ = '.card-asig, .problema, .estudio-tarjeta, .timeline-panel';
-  let tarjetaLuz = null;
+  /* ---------- Luz que sigue al cursor sobre las tarjetas ---------- */
+  // Un halo fijo que se desplaza con transform (lo mueve el compositor, sin
+  // recalcular estilos ni repintar tarjetas). Solo con ratón y sin reducción de movimiento.
+  const SELECTOR_LUZ = '.card-asig, .problema, .timeline-panel';
+  const luz = document.createElement('div');
+  luz.className = 'luz-cursor';
+  luz.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(luz);
+  let px = 0, py = 0, sobre = false, luzPendiente = false;
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const t = e.target instanceof Element ? e.target.closest(SELECTOR_LUZ) : null;
-    if (tarjetaLuz && tarjetaLuz !== t) { tarjetaLuz.style.removeProperty('--mx'); tarjetaLuz.style.removeProperty('--my'); }
-    tarjetaLuz = t;
-    if (!t) return;
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (e.pointerType !== 'mouse' || sinMovimiento.matches) return;
+    px = e.clientX; py = e.clientY;
+    sobre = e.target instanceof Element && !!e.target.closest(SELECTOR_LUZ);
+    if (luzPendiente) return;
+    luzPendiente = true;
+    requestAnimationFrame(() => {
+      luzPendiente = false;
+      luz.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      luz.classList.toggle('activa', sobre);
+    });
   }, { passive: true });
+  document.addEventListener('pointerleave', () => luz.classList.remove('activa'));
 
   /* ---------- Modo estudio: Esc para salir ---------- */
   document.addEventListener('keydown', (e) => {
@@ -298,6 +327,49 @@
   }
   if (grid) {
     construirCarrusel();
-    new MutationObserver(construirCarrusel).observe(grid, { childList: true, subtree: true, characterData: true });
+    let carruselPendiente = false;
+    new MutationObserver(() => {
+      if (carruselPendiente) return;
+      carruselPendiente = true;
+      requestAnimationFrame(() => { carruselPendiente = false; construirCarrusel(); });
+    }).observe(grid, { childList: true, subtree: true, characterData: true });
+  }
+  // ---------- Pétalos de oxalis por todo el fondo ----------
+  // Posiciones pseudoaleatorias pero fijas (misma semilla → mismo dibujo en cada visita).
+  function sembrar(capa, n, semilla) {
+    if (!capa || capa.childElementCount) return;
+    let s = semilla;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const tipos = ['foliolo', 'foliolo', 'foliolo', 'hoja', 'petalo', 'petalo', 'flor'];
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < n; i++) {
+      const tipo = tipos[Math.floor(rnd() * tipos.length)];
+      const base = tipo === 'hoja' ? 46 : tipo === 'foliolo' ? 26 : tipo === 'flor' ? 22 : 12;
+      const el = document.createElement('span');
+      el.className = 'petalo p-' + tipo;
+      const v = {
+        '--x': (rnd() * 100).toFixed(1) + '%',
+        '--y': (rnd() * 100).toFixed(1) + '%',
+        '--t': Math.round(base * (0.6 + rnd() * 0.9)) + 'px',
+        '--r': Math.round(rnd() * 360) + 'deg',
+        '--o': (0.22 + rnd() * 0.38).toFixed(2),
+        '--dx': Math.round(rnd() * 60 - 30) + 'px',
+        '--dy': Math.round(rnd() * 50 + 10) + 'px',
+        '--dr': Math.round(rnd() * 120 - 60) + 'deg',
+        '--d': Math.round(14 + rnd() * 16) + 's',
+        '--retraso': -Math.round(rnd() * 30) + 's',
+      };
+      for (const k in v) el.style.setProperty(k, v[k]);
+      frag.appendChild(el);
+    }
+    capa.appendChild(frag);
+  }
+  const pocos = window.matchMedia('(max-width: 700px)').matches;
+  sembrar(document.querySelector('.petalos-hero'), pocos ? 14 : 26, 7919);
+  sembrar(document.querySelector('.petalos-pagina'), pocos ? 16 : 30, 104729);
+
+  // El carrusel solo se anima mientras el hero está en pantalla
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => hero.classList.toggle('pausado', !en.isIntersecting)).observe(hero);
   }
 })();

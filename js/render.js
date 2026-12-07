@@ -150,6 +150,17 @@ function esperarMathJax(timeoutMs = 20000) {
   return mathListo;
 }
 
+// Los textos usan white-space: pre-wrap, así que los saltos de línea que rodean
+// a una ecuación en bloque ($$…$$) se veían como renglones vacíos extra. La
+// ecuación ya tiene su propio margen: quitamos esos saltos sobrantes.
+function compactarEcuaciones(raiz) {
+  raiz.querySelectorAll('mjx-container[display="true"]').forEach((eq) => {
+    const prev = eq.previousSibling, sig = eq.nextSibling;
+    if (prev && prev.nodeType === 3) prev.textContent = prev.textContent.replace(/[ \t]*\n[\s]*$/, '');
+    if (sig && sig.nodeType === 3) sig.textContent = sig.textContent.replace(/^[ \t]*\n[ \t]*/, '');
+  });
+}
+
 let colaMath = Promise.resolve();
 // Devuelve la promesa de la cola para que quien lo necesite (p. ej. imprimir)
 // pueda esperar a que las fórmulas estén tipografiadas.
@@ -158,7 +169,8 @@ export function tipografiarMatematicas(scope) {
     .then(async () => {
       const MJ = await esperarMathJax();
       if (!MJ) return;
-      return MJ.typesetPromise(scope ? [scope] : undefined);
+      await MJ.typesetPromise(scope ? [scope] : undefined);
+      compactarEcuaciones(scope || document.body);
     })
     .catch((e) => console.warn('MathJax:', e));
   return colaMath;
