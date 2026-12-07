@@ -434,18 +434,8 @@ html[data-tema="claro"] .hero-lineas { opacity: 0.07; }
 .hero-rol > span { display: inline-block; }
 
 /* Oxalis triangularis (trébol mariposa) como parte del fondo.
-   Un solo tono de morado en tres valores planos, sin bordes, y un color pálido para las flores. */
-html {
-  --ox-1: var(--accent);
-  --ox-2: color-mix(in srgb, var(--accent) 62%, #1c0630);
-  --ox-3: color-mix(in srgb, var(--accent) 38%, #1c0630);
-  --ox-flor: color-mix(in srgb, var(--accent) 34%, #ffffff);
-}
-html[data-tema="claro"] {
-  --ox-2: color-mix(in srgb, var(--accent) 70%, #3a1466);
-  --ox-3: color-mix(in srgb, var(--accent) 48%, #3a1466);
-  --ox-flor: color-mix(in srgb, var(--accent) 30%, #ffffff);
-}
+   Monocromático: solo hojas de tres folíolos, sin tallos ni flores. */
+html { --ox-1: var(--accent); }
 
 /* Planta grande en el hero: recortada por los bordes, detrás del texto y del carrusel */
 .hero-planta {
@@ -471,29 +461,21 @@ html[data-tema="claro"] .hero-planta { opacity: 0.42; }
 @keyframes planta-vaiven { from { transform: rotate(-0.6deg); } to { transform: rotate(0.8deg); } }
 .hero.pausado .hero-planta { animation-play-state: paused; }
 
-.ox-tallo { fill: none; stroke: var(--ox-3); stroke-width: 1.8; stroke-linecap: round; }
-.ox-tallo.atras { stroke-width: 1.4; }
-.ox-tallo.flor, .ox-pedicelo { fill: none; stroke: var(--ox-3); stroke-width: 1; stroke-linecap: round; }
-.ox-c { fill: var(--ox-1); }                 /* mitad iluminada del folíolo */
-.ox-o { fill: var(--ox-2); }                 /* mitad plegada, en sombra */
-.ox-hoja.atras .ox-c { fill: var(--ox-2); }
-.ox-hoja.atras .ox-o { fill: var(--ox-3); }
-.ox-petalo { fill: var(--ox-flor); }
+/* Monocromático: un solo morado; las hojas de atrás, más transparentes */
+.ox-hoja path { fill: var(--ox-1); }
+.ox-hoja.atras path { fill-opacity: 0.45; }
 
-/* Entrada: se trazan los tallos y luego se abren hojas y flores */
-.ox-hoja, .ox-flor { transform-box: fill-box; transform-origin: 50% 50%; }
-.ox-flor { transform-origin: 50% 100%; }
-.js-anim .ox-tallo { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease); transition-delay: calc(0.3s + var(--i, 0) * 0.05s); }
-.js-anim .hero.listo .ox-tallo { stroke-dashoffset: 0; }
-.js-anim .ox-hoja, .js-anim .ox-flor {
+/* Entrada: las hojas se abren una tras otra */
+.ox-hoja { transform-box: fill-box; transform-origin: 50% 50%; }
+.js-anim .ox-hoja {
   opacity: 0;
   transform: scale(0.2) rotate(-25deg);
   transition: transform 1s var(--ease), opacity 0.6s ease-out;
-  transition-delay: calc(0.75s + var(--i, 0) * 0.08s);
+  transition-delay: calc(0.45s + var(--i, 0) * 0.1s);
 }
-.js-anim .hero.listo .ox-hoja, .js-anim .hero.listo .ox-flor { opacity: 1; transform: none; }
+.js-anim .hero.listo .ox-hoja { opacity: 1; transform: none; }
 
-/* Pétalos, folíolos y florecitas sueltas por todo el fondo (los siembra js/animaciones.js).
+/* Hojas y folíolos sueltos por todo el fondo (los siembra js/animaciones.js).
    La forma es una máscara y el color sale de las variables, así siguen el tema. */
 .petalos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .petalos-hero { z-index: 0; }
@@ -511,10 +493,8 @@ html[data-tema="claro"] .hero-planta { opacity: 0.42; }
   from { transform: translate3d(0, 0, 0) rotate(var(--r)); }
   to { transform: translate3d(var(--dx), var(--dy), 0) rotate(calc(var(--r) + var(--dr))); }
 }
-.petalo.p-foliolo { --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -66 80 70'%3E%3Cpath d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3C/svg%3E"); background: linear-gradient(90deg, var(--ox-1) 50%, var(--ox-2) 50%); }
-.petalo.p-hoja { --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-66 -66 132 132'%3E%3Cpath transform='rotate(0)' d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3Cpath transform='rotate(120)' d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3Cpath transform='rotate(240)' d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3C/svg%3E"); background: repeating-conic-gradient(from 0deg at 50% 50%, var(--ox-2) 0deg 60deg, var(--ox-1) 60deg 120deg); }
-.petalo.p-flor { --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-15 -15 30 30'%3E%3Cellipse cy='-6.5' rx='4.6' ry='7' transform='rotate(0)'/%3E%3Cellipse cy='-6.5' rx='4.6' ry='7' transform='rotate(72)'/%3E%3Cellipse cy='-6.5' rx='4.6' ry='7' transform='rotate(144)'/%3E%3Cellipse cy='-6.5' rx='4.6' ry='7' transform='rotate(216)'/%3E%3Cellipse cy='-6.5' rx='4.6' ry='7' transform='rotate(288)'/%3E%3C/svg%3E"); background: var(--ox-flor); }
-.petalo.p-petalo { --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -14 10 15'%3E%3Cellipse cy='-6.5' rx='4.6' ry='7'/%3E%3C/svg%3E"); background: var(--ox-flor); }
+.petalo.p-foliolo { --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -66 80 70'%3E%3Cpath d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3C/svg%3E"); background: var(--ox-1); }
+.petalo.p-hoja { --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-66 -66 132 132'%3E%3Cpath transform='rotate(0)' d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3Cpath transform='rotate(120)' d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3Cpath transform='rotate(240)' d='M0 0L-34 -50Q-38 -60 -27 -61Q-13 -62 0 -54Q13 -62 27 -61Q38 -60 34 -50Z'/%3E%3C/svg%3E"); background: var(--ox-1); }
 .petalos-pagina .petalo { opacity: calc(var(--o) * 0.65); }
 .hero.pausado .petalo { animation-play-state: paused; }
 body.modo-estudio .petalos { display: none; }
